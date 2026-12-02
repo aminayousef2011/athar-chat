@@ -800,7 +800,7 @@ def build(commit: str, branch: str) -> Report:
                 ", splits ", (blob + "data/splits/manifest.json", "data/splits/manifest.json"),
                 f", natural set ({n_nat}) ", (blob + "data/natural/natural.jsonl", "data/natural/natural.jsonl"),
                 ", v3 `data/v3/manifest.json` (texts private); data card and guides in `docs/`; "
-                "research consent, no public licence.",
+                "data licence CC BY 4.0 (`data/LICENSE`).",
                 align=WD_ALIGN_PARAGRAPH.JUSTIFY)
     # S7 adapters published as a GitHub release; the downloaded files were checked against these
     # hashes (recorded at the freeze in docs/jais3.md and in the stored S7 results)
@@ -1450,6 +1450,7 @@ AUDIT_ALLOWED = {
     "0.055", "0.526",   # Holm p range under frame clustering (require: "Holm p under frame clustering")
     "0.09",             # test interval half-width (require: "test intervals of about ±0.09")
     "3.11",             # Python version
+    "4.0",              # licence name (CC BY 4.0)
 }
 
 

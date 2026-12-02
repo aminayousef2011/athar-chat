@@ -23,7 +23,7 @@ locked on 2026-11-01 (`data/natural/manifest.json`, `1de694ae9bfa`); see
 | Splits | by scenario family: train 298, dev 40, **test 120 (50 ACT / 50 CLARIFY / 20 ABSTAIN), all author-written** |
 | Authors | Amina Yousef (author, native speaker); second annotator: Ibrahim (native speaker, 60-item agreement sample) |
 | Contract | [task_contract.md](task_contract.md) v1.1 (annotation rules frozen at v1.0, 2026-10-07) |
-| Licence | _TBD_ (both sets; see the natural set's release status below) |
+| Licence | CC BY 4.0 for the committed data under `data/` ([data/LICENSE](../data/LICENSE)); v3 texts are not released |
 
 ## Motivation
 
@@ -192,9 +192,11 @@ Design and dated log: [protocol_natural.md](protocol_natural.md); results: repor
 - **Consent.** The forms required this box to be ticked before submitting: "I agree that my messages are used for this course project
   and its report, stored with my contributor code only (not my name). I can ask for them to be
   removed before the dataset is frozen." The set was frozen on 2026-11-01.
-- **Release status.** To be confirmed by the author before any public release: the consent covers
-  use for this project and its report; a public release beyond that, and its licence, are not yet
-  decided.
+- **Release status.** Released under CC BY 4.0 (decided 2026-12-02). The contributor guide told
+  writers that their messages would be shared publicly with the report under an open licence unless
+  they objected before starting; the author confirms the contributors agreed to public reuse. Texts
+  carry contributor codes only. The v3 texts stay private (`data/raw/private/v3/`, not committed);
+  only their ids and hashes are released.
 
 ## Intended use and limitations
 

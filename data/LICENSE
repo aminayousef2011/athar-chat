@@ -1,0 +1,13 @@
+ATHAR Chat data (the files under data/ in this repository)
+Copyright (c) 2026 Amina Yousef and the contributors identified by contributor code
+
+Licensed under the Creative Commons Attribution 4.0 International licence (CC BY 4.0).
+You may share and adapt the data for any purpose, provided you give appropriate credit,
+link to the licence and indicate if changes were made.
+
+Full licence text: https://creativecommons.org/licenses/by/4.0/legalcode
+
+Contributors wrote under the project's contributor guide (docs/contributor_guide.md), which
+states that messages are shared publicly under an open licence; they are identified by code
+only. The v3 evaluation texts are not included (only ids and hashes, data/v3/manifest.json).
+Model weights and third-party models keep their own licences.

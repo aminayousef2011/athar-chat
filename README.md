@@ -102,7 +102,7 @@ src/athar/data/  dataset tooling (`athar-data` CLI): validator, splitter, agreem
 src/athar/intent/ S1 keyword rules, S2/S3 classifiers, search + freeze (`athar-train` CLI)
 src/athar/eval/  scoring, family-level statistics, robustness suite, harness (`athar-eval` CLI)
 configs/         training/search config
-data/            dataset, split config and manifest; data/pilot/ = 20 assistant-drafted pilot items
+data/            dataset, split config and manifest (CC BY 4.0, data/LICENSE); data/pilot/ = 20 assistant-drafted pilot items
 tests/           unit tests for the contract and the tooling (pytest)
 app/             local Streamlit demo (logic in src/athar/demo.py)
 scripts/         notebook generator, Kaggle kit, smoke test, error analysis
