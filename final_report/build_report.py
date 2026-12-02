@@ -741,7 +741,6 @@ def build(commit: str, branch: str) -> Report:
             "core v1.2 analysis starts from the registered core v1.1 scores")
     require(all(r["difference"] > 0 and r["ci"]["low"] > 0 and r["p_value"] < 0.05 for r in c12v.values()),
             "core v1.2 raises every v3 system, interval above zero")
-    c12_lo, c12_hi = min(r["difference"] for r in c12v.values()), max(r["difference"] for r in c12v.values())
 
     # post hoc learned reminder-text tagger: its baseline is the registered oracle v1.1, and the
     # variant with core v1.1's word lists changes no score
@@ -947,11 +946,10 @@ def build(commit: str, branch: str) -> Report:
         f"(52 sentence frames; {frames['frame_seen_in_train']} items share one with train); natural and v3 test new writers, not new scenarios. C was tuned "
         f"on {len(ITEMS['dev'])} mostly drafted dev items.")
     R.para(
-        "**Metrics.** Besides STS: intent and route macro-F1 and the safety measures defined under Table 2. Intervals are family-level bootstraps (10,000 "
+        "**Metrics.** Besides STS: intent/route macro-F1 and the safety measures defined under Table 2. Intervals are family-level bootstraps (10,000 "
         "resamples) [8]; paired tests permute families [7], Holm-corrected [9]. **Pre-registered "
         "hypotheses:** rules beat TF-IDF (Finding 1); human data help (Finding 2); core v1.1 helps "
-        f"(no: one item changed); S9 beats S8 (yes, {signed(N3['difference'])}, Holm p = "
-        f"{N3['p_holm']:.3f}, mostly as a rule fallback).")
+        "(no: one item changed); S9 beats S8 (yes; Appendix A).")
 
     R.h2("4.2 Results")
     h1_, h2_ = cmp_["S2 vs S1"], cmp_["S3 vs S1"]
@@ -962,8 +960,8 @@ def build(commit: str, branch: str) -> Report:
         f"author's test agrees (Holm p ≤ {max(h1_['p_holm'], h2_['p_holm']):.3f}) but alone is "
         "inconclusive (Holm p 0.055-0.526 clustering by sentence frame, Table 6). "
         "TF-IDF's extra test failures are all intent errors (Tables 10, 11). "
-        f"**Safety:** of S1's {exec_n} natural calls, {harm_n} were harmful (wrong tool or time, or "
-        f"unwanted) and {lenient_items} had wrong wording.")
+        f"**Safety:** of S1's {exec_n} natural calls, {harm_n} were harmful (wrong tool, time, or "
+        f"unwanted), {lenient_items} were misworded.")
     # Tables 2 (locked test) and natural set share one table: same columns, one caption and header
     def main_row(name: str, m: dict, c: dict) -> list[str]:
         r = m["success_by_gold_route"]
@@ -1013,19 +1011,19 @@ def build(commit: str, branch: str) -> Report:
         "**Finding 2: in-domain human data close the gap.** On v3, adding human "
         f"messages raised S3 by {signed(v3a['difference'])} {ci(v3a['ci'])} (Holm p = "
         f"{v3a['p_holm']:.3f}) and MARBERTv2 by {signed(v3b['difference'])} {ci(v3b['ci'])} (Holm "
-        f"p = {v3b['p_holm']:.4f}), mostly on out-of-scope requests. Not just more data: about "
-        f"{n_human} human messages alone beat the {n_fit} drafted and author items "
-        f"({signed(v3_ctrl['difference'])}, p = {v3_ctrl['p_value']:.3f}, descriptive). Retrained "
-        f"S3 equals the rules; retrained MARBERTv2 "
+        f"p = {v3b['p_holm']:.4f}), mostly on out-of-scope requests. Not just size: "
+        f"{n_human} human messages alone beat {n_fit} drafted and author items "
+        f"({signed(v3_ctrl['difference'])}, descriptive). Retrained, "
+        f"S3 equals the rules and MARBERTv2 "
         f"exceeds them ({signed(v3_s6r['difference'])} {ci(v3_s6r['ci'])}, estimate only). "
-        "**Limitation:** only the human data share v3's scenario cards, so this shows that "
-        "in-distribution data help, not that authorship does.")
+        "**Limitation:** only the human data share v3's scenario cards, so it shows "
+        "in-domain data help, not authorship.")
     R.para(
-        "**Finding 3 (RQ3, post hoc): adaptation beats prompting, not the rules.** With the same base "
-        "model, 4-bit format, training data and pipeline, QLoRA Jais 2 (S7) beat 6-shot Jais 2 (S4) on new "
-        f"writers by {signed(qv_d['difference'])} {ci(qv_d['ci'])} (Holm p = {qv_d['p_holm']:.4f}), almost "
-        f"all on out-of-scope requests (declined {qv_r['S7 QLoRA']:.3f} vs {qv_r['S4 few-shot']:.3f}); test: "
-        f"{signed(qv_t['S7 minus S4']['difference'])}, n.s. (Table 4).")
+        "**Finding 3 (RQ3, post hoc): adaptation beats prompting, not the rules.** Same model, data, "
+        "pipeline: QLoRA Jais 2 (S7) beat 6-shot Jais 2 (S4) on new "
+        f"writers by {signed(qv_d['difference'])} {ci(qv_d['ci'])} (Holm p = {qv_d['p_holm']:.4f}), mostly "
+        f"on out-of-scope requests ({qv_r['S7 QLoRA']:.3f} vs {qv_r['S4 few-shot']:.3f}); test "
+        "n.s. (Table 4).")
     require(all((1 - orc) / (1 - s1) > 0.5 for orc, s1 in (
         (o["safe_task_success"], t1["safe_task_success"]),
         (no["safe_task_success"], n1["safe_task_success"]),
@@ -1054,18 +1052,18 @@ def build(commit: str, branch: str) -> Report:
         f"{or_act[2]} fail on wording alone (e.g. «محتاج», \"I need\", left in the text; Table 9), "
         f"{or_act[1]} on the instant, {or_act[3]} are re-asked. Label ambiguity explains little "
         f"({ca_or['agreed']['failures']} of {ca_or['failures']} oracle failures are on items both "
-        f"annotators agreed on). Post hoc, four rule fixes "
-        f"raised every system on unseen v3 by {c12_lo:.3f}-{c12_hi:.3f} (Table 12); a word tagger learned "
-        f"from {lt_hv['training']['messages']} human reminders raised its oracle by "
-        f"{signed(lt_hv['difference'])} {ci(lt_hv['ci'])} (exploratory, Table 13).")
+        f"annotators agreed on). Post hoc, rule fixes raised every v3 system "
+        f"(Table 12) and a word tagger learned from {lt_hv['training']['messages']} human reminders raised the "
+        f"oracle by {signed(lt_hv['difference'])} {ci(lt_hv['ci'])} (Table 13).")
 
     # 5 ------------------------------------------------------------------------------------------
     R.h1("5. Conclusion")
     R.para(
-        "**RQ1:** no; with mostly AI-drafted data TF-IDF lost to the rules "
-        f"({N1['difference']:.3f} STS). **RQ2:** yes; in-domain human data closed the gap (authorship "
-        f"not isolated). **RQ3:** QLoRA beat few-shot Jais 2 ({signed(qv_d['difference'])}), not the "
-        "rules. The extractor limits every system; learning it is next.")
+        "**Contribution:** a new Egyptian Arabic benchmark for deciding when an assistant should act, "
+        "ask or decline, and evidence that training data matter more than model class. RQ1 no, RQ2 yes "
+        "(authorship not isolated), RQ3 yes against few-shot Jais 2 but not against the rules. "
+        "**For developers:** start from rules, collect a few hundred real messages, fine-tune rather "
+        "than prompt an LLM, and fix the extractor first: it limits every system.")
 
     # References ----------------------------------------------------------------------------------
     R.h1("References")
@@ -1153,6 +1151,11 @@ def build(commit: str, branch: str) -> Report:
         "multilingual-e5-small embeddings. **S6** is fine-tuned MARBERTv2 [2] (five seeds, recipe after "
         "[10]). **S7** is Jais 2 with QLoRA [3] (three seeds). No LLM recognizer beat the rules "
         "significantly on any set (Tables 4, 8).")
+    R.para(
+        "**S8 and S9 (pre-registered).** Letting the deterministic policy check Jais-3-7B's tool calls "
+        f"(S9) beat end-to-end tool calling (S8) on the natural set by {signed(N3['difference'])} STS "
+        f"(Holm p = {N3['p_holm']:.3f}), mostly as a fallback: in {s9_fallback} of the {s9_gain} item gains "
+        "over three seeds S8 made no valid call and S1's intent answered.")
     R.para(
         "**Precision.** Kaggle's T4 GPUs have no bf16, so the models ran in different formats: Jais 2 "
         "overflowed in fp16 and ran 4-bit, Jais-3-7B and Qwen3 ran in fp16, the smaller models in fp32. "
