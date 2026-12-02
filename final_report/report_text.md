@@ -22,7 +22,7 @@ Research questions. (RQ1) With the extractor and policy shared, does supervised 
 ## 2. Deliverables
 
 
-• Repository: https://github.com/aminayousef2011/athar-chat (branch report-tier1), commit f05fed3f0c238f2f318d15f23e9cc534e0b80f52; this PDF is built from it.
+• Repository: https://github.com/aminayousef2011/athar-chat (branch report-tier1), commit 092661add964acdc194db665e628cc4969e1ffaf; this PDF is built from it.
 
 
 • Data: benchmark (458) data/athar.jsonl, splits data/splits/manifest.json, natural set (247) data/natural/natural.jsonl, v3 data/v3/manifest.json (texts private); data card and guides in docs/; research consent, no public licence.
@@ -114,7 +114,7 @@ Table 3. Registered v3 test (236 items, 17 further writers). Human data: natural
 Finding 2: in-domain human data close the gap. On v3, adding human messages raised S3 by +0.089 [0.037, 0.150] (Holm p = 0.002) and MARBERTv2 by +0.088 [0.049, 0.134] (Holm p = 0.0002), mostly on out-of-scope requests. Not just more data: about 215 human messages alone beat the 338 drafted and author items (+0.089, p = 0.004, descriptive). Retrained S3 equals the rules; retrained MARBERTv2 exceeds them (+0.048 [0.013, 0.091], estimate only). Limitation: only the human data share v3's scenario cards, so this shows that in-distribution data help, not that authorship does.
 
 
-Finding 3 (RQ3, post hoc): adaptation beats prompting, not the rules. With the same base model, 4-bit format, training data and pipeline, QLoRA Jais 2 (S7) beat 6-shot Jais 2 (S4) on new writers by +0.112 [0.058, 0.172] (Holm p = 0.0004), almost all on out-of-scope requests (declined 0.870 vs 0.475); test: +0.028, n.s. (Table 8).
+Finding 3 (RQ3, post hoc): adaptation beats prompting, not the rules. With the same base model, 4-bit format, training data and pipeline, QLoRA Jais 2 (S7) beat 6-shot Jais 2 (S4) on new writers by +0.112 [0.058, 0.172] (Holm p = 0.0004), almost all on out-of-scope requests (declined 0.870 vs 0.475); test: +0.028, n.s. (Table 4).
 
 
 Finding 4: the extractor sets the ceiling. With gold intents STS is 0.786 (natural) and 0.669 (v3). Of 91 complete natural requests, 63 are right; 17 fail on wording alone (e.g. «محتاج», "I need", left in the text; Table 9), 7 on the instant, 4 are re-asked. Label ambiguity explains little (35 of 51 oracle failures are on items both annotators agreed on). Post hoc, four rule fixes raised every system on unseen v3 by 0.047-0.051 (Table 12); a word tagger learned from 61 human reminders raised its oracle by +0.038 [0.013, 0.067] (exploratory, Table 13).
