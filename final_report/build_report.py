@@ -1025,7 +1025,7 @@ def build(commit: str, branch: str) -> Report:
         "model, 4-bit format, training data and pipeline, QLoRA Jais 2 (S7) beat 6-shot Jais 2 (S4) on new "
         f"writers by {signed(qv_d['difference'])} {ci(qv_d['ci'])} (Holm p = {qv_d['p_holm']:.4f}), almost "
         f"all on out-of-scope requests (declined {qv_r['S7 QLoRA']:.3f} vs {qv_r['S4 few-shot']:.3f}); test: "
-        f"{signed(qv_t['S7 minus S4']['difference'])}, n.s. (Table 8).")
+        f"{signed(qv_t['S7 minus S4']['difference'])}, n.s. (Table 4).")
     require(all((1 - orc) / (1 - s1) > 0.5 for orc, s1 in (
         (o["safe_task_success"], t1["safe_task_success"]),
         (no["safe_task_success"], n1["safe_task_success"]),
