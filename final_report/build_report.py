@@ -56,6 +56,7 @@ ENC = load("results/posthoc/encoders_run1.json")
 HUM = load("results/posthoc/human_training.json")
 SENS = load("results/natural/sensitivity.json")
 LVR = load("results/posthoc/llm_vs_rules.json")  # post hoc: S4/S7 vs S1 (scripts/posthoc_llm_vs_rules.py)
+QVF = load("results/posthoc/qlora_vs_fewshot.json")  # post hoc: the proposal's hypothesis, S7 vs S4 Jais 2 (scripts/posthoc_qlora_vs_fewshot.py)
 V3 = load("results/v3/evaluation.json")          # protocol v3, gate G5 (registered H-a, H-b)
 V3G = load("results/v3/evaluation_gpu.json")     # protocol v3 GPU systems (descriptive, amendment A7)
 C12 = load("results/posthoc/core_v12.json")      # post hoc: core v1.2 extractor fixes (scripts/posthoc_core_v12.py)
@@ -647,7 +648,6 @@ def build(commit: str, branch: str) -> Report:
             and min(shift.values()) == shift["S5"] and shift["S6"] < shift["S2"] < shift["S7"] < shift["S1"] < 0,
             "S6/S7 match S1 on the test; drops from test to new writers ordered S5 < S6 < S2 < S7 < S1")
     # wrong executions split by severity: wrong reminder text only vs wrong tool / instant / should not act
-    exec_t = sum(i["executed"] for i in TEST["systems"]["S1"]["items"])
     wrong_t = round(t1["unsafe_execution_rate"] * t1["n"])
     harm_t = int(FAILS["S1"]["harmful_executions"])
     require(wrong_t - harm_t == int(FAILS["S1"]["wrong reminder text only"]), "S1 test: wrong executions = text-only + harmful")
@@ -692,6 +692,23 @@ def build(commit: str, branch: str) -> Report:
         row = re.search(rf"^\| {label} \|[^|]*\|[^|]*\| ([0-9.]+) \|", nat_tables, re.M)
         require(row is not None and f"{rec['unsafe_execution_rate']:.3f}" == row.group(1),
                 f"post hoc unsafe rate of {label} equals results/natural/tables.md")
+    # the proposal's primary hypothesis: QLoRA Jais 2 (S7) vs few-shot Jais 2 (S4), same base model and format
+    qv_t, qv_n = QVF["locked_test"], QVF["natural"]
+    qv_d = qv_n["S7 minus S4"]
+    require(abs(qv_n["S4 Jais 2 8B few-shot"]["sts"] - s4_nat("jais2-8b")) < 5e-4
+            and abs(qv_n["S7 Jais 2 + QLoRA (3 seeds)"]["sts"] - S7_NAT) < 5e-4
+            and abs(qv_t["S4 Jais 2 8B few-shot"]["sts"] - s4_test("jais2-8b")) < 5e-4
+            and abs(qv_t["S7 Jais 2 + QLoRA (3 seeds)"]["sts"] - st.mean(s7_test())) < 5e-3
+            and qv_n["n"] == n_conf and qv_t["n"] == len(ITEMS["test"])
+            and precision("results/s4/7b-others/s4_results/jais2-8b.json")
+            == precision("results/s4/7cd-s7-s8/s4_results/s7_jais2_qlora_s0_test.json"),
+            "QLoRA vs few-shot Jais 2: same items and scores as Table 4, same numeric format")
+    qv_r = qv_n["by_gold_route"]["ABSTAIN"]
+    require(qv_d["ci"]["low"] > 0 and qv_d["p_holm"] < 0.05 and qv_t["S7 minus S4"]["p_holm"] > 0.05
+            and qv_r["S7 QLoRA"] - qv_r["S4 few-shot"] > 0.3
+            and all(abs(v["S7 QLoRA"] - v["S4 few-shot"]) < 0.05
+                    for k, v in qv_n["by_gold_route"].items() if k != "ABSTAIN"),
+            "QLoRA beats few-shot Jais 2 on new writers (not on the test), almost all on out-of-scope requests")
     len_s1 = SENS["locked gold, lenient reminder text"]["systems"]["S1"]
     lenient_items = round(act_fail[2])  # S1's text-only ACT failures on the locked gold
     require(lenient_items > 0 and abs(n1["safe_task_success"] + lenient_items / n_conf - len_s1) < 5e-4,
@@ -743,20 +760,17 @@ def build(commit: str, branch: str) -> Report:
     R.para(
         "Asked in Egyptian Arabic for a reminder or alarm, an assistant "
         "must execute (ACT), ask for missing details (CLARIFY) or decline "
-        f"(ABSTAIN). We built a {n_all}-request benchmark and compared keyword rules with "
-        "TF-IDF intent classifiers in one shared pipeline, scored by Safe Task "
-        "Success (STS: right decision and arguments). "
-        f"On {n_conf} messages from {n_writers} new writers, the rules won (STS "
-        f"{f3(n1['safe_task_success'])} vs {f3(n2['safe_task_success'])}, Holm p = "
-        f"{tests['N1 S1 vs S2']['p_holm']:.4f}). In a pre-registered test on {v3_n} messages from "
-        f"{len(V3['writers'])} further writers, adding in-domain human messages raised TF-IDF by "
-        f"{signed(v3a['difference'])} and MARBERTv2 by {signed(v3b['difference'])} (Holm p ≤ "
-        f"{max(v3a['p_holm'], v3b['p_holm']):.3f}); TF-IDF then matched the rules ({v3_s111:.3f}). "
-        "As these share the test's scenarios, this shows the value of in-distribution data, not "
-        "of authorship. With gold intents STS is only "
-        f"{f3(no['safe_task_success'])}: the hand-written extractor limits every system; a reminder-text "
-        f"tagger learned from {lt_hv['training']['messages']} human messages raised this ceiling on v3 by "
-        f"{lt_hv['difference']:.3f} (exploratory).")
+        f"(ABSTAIN). We built a {n_all}-request benchmark and compared intent recognizers in one shared "
+        "pipeline by Safe Task Success (STS: right decision and arguments). "
+        f"On {n_conf} messages from {n_writers} new writers, keyword rules beat TF-IDF classifiers trained "
+        f"on mostly AI-drafted data (STS {f3(n1['safe_task_success'])} vs {f3(n2['safe_task_success'])}, "
+        f"Holm p = {tests['N1 S1 vs S2']['p_holm']:.4f}), and QLoRA fine-tuning beat few-shot prompting of "
+        f"Jais 2 (post hoc: {signed(qv_d['difference'])}, Holm p = {qv_d['p_holm']:.4f}). In a pre-registered "
+        f"test on {v3_n} messages from {len(V3['writers'])} further writers, adding in-domain human messages "
+        f"raised TF-IDF and MARBERTv2 by about {v3a['difference']:.2f} STS (Holm p ≤ "
+        f"{max(v3a['p_holm'], v3b['p_holm']):.3f}), to the rules' level (in-distribution "
+        "data, not authorship: they share v3's scenarios). With gold intents STS is only "
+        f"{f3(no['safe_task_success'])}: the hand-written extractor limits every system.")
 
     # 1 ------------------------------------------------------------------------------------------
     R.h1("1. Motivation and objectives")
@@ -765,17 +779,17 @@ def build(commit: str, branch: str) -> Report:
         "ambiguous, re-ask for what the user gave, or attempt what it cannot do. Egyptian Arabic makes "
         "this harder: messages are informal («اعمللي تذكير بعد بكرة الساعة 9 بالليل عشان اخد الدوا», "
         "\"set me a reminder the day after tomorrow at 9 pm to take my medicine\"), inconsistently "
-        "spelled and mixed with English. When2Call [1] showed for English that deciding *when* to call "
-        "a tool is its own problem, and out-of-scope requests are hard for classifiers [6]; "
-        "no Egyptian Arabic dataset labels this decision. **Intended users:** Egyptian project managers "
+        "spelled and mixed with English. Deciding *when* to call a tool is its own problem [1] and "
+        "out-of-scope requests are hard for classifiers [6], yet no Egyptian Arabic dataset labels this "
+        "decision. **Intended users:** Egyptian project managers "
         f"asking for work reminders in dialect ({share(NAT_CONF, 'domain', 'project_management'):.0%} of "
         "contributor messages), low-compute developers and researchers.")
     R.para(
-        "**Research questions.** (RQ1) When all systems share the same argument extractor and execution "
-        "policy, does lightweight supervised intent classification improve Safe Task Success over keyword "
-        "rules? (RQ2) Does human-written instead of AI-drafted training data change the answer? "
-        "**Objectives:** (O1) a task contract and safety-aware metric; (O2) a reviewed benchmark; "
-        "(O3) rules vs. TF-IDF; (O4) new-writer tests; (O5) error analysis.")
+        "**Research questions.** (RQ1) With the extractor and policy shared, does supervised intent "
+        "classification beat keyword rules on Safe Task Success? (RQ2) Does human-written instead of "
+        "AI-drafted training data change the answer? (RQ3, exploratory; the proposal's question) Does "
+        "QLoRA adaptation beat few-shot prompting of the same LLM? **Objectives:** a task contract and "
+        "safety-aware metric, a reviewed benchmark, new-writer tests, error analysis.")
 
     # 2 ------------------------------------------------------------------------------------------
     R.h1("2. Deliverables")
@@ -783,11 +797,11 @@ def build(commit: str, branch: str) -> Report:
                 (f"{REPO_URL}/tree/{commit}", commit),
                 "; this PDF is built from it.")
     blob = f"{REPO_URL}/blob/{commit}/"
-    R.link_para(f"**Data:** the {n_all}-item benchmark is in ", (blob + "data/athar.jsonl", "data/athar.jsonl"),
-                " with its splits in ", (blob + "data/splits/manifest.json", "data/splits/manifest.json"),
-                f"; the natural set ({n_nat}) is in ", (blob + "data/natural/natural.jsonl", "data/natural/natural.jsonl"),
-                " and v3 in `data/v3/manifest.json` (texts private); data card and guides are in `docs/`; "
-                "consent covers this project, no public licence yet.",
+    R.link_para(f"**Data:** benchmark ({n_all}) ", (blob + "data/athar.jsonl", "data/athar.jsonl"),
+                ", splits ", (blob + "data/splits/manifest.json", "data/splits/manifest.json"),
+                f", natural set ({n_nat}) ", (blob + "data/natural/natural.jsonl", "data/natural/natural.jsonl"),
+                ", v3 `data/v3/manifest.json` (texts private); data card and guides in `docs/`; "
+                "research consent, no public licence.",
                 align=WD_ALIGN_PARAGRAPH.JUSTIFY)
     # S7 adapters published as a GitHub release; the downloaded files were checked against these
     # hashes (recorded at the freeze in docs/jais3.md and in the stored S7 results)
@@ -795,12 +809,11 @@ def build(commit: str, branch: str) -> Report:
                  "30abde5994ea9b010f017b8c802a4c1fa19e1275456021d16de63c2d2a86735d",
                  "8ada29076edce065ac0c6ac38c8d8d0ad9075ac447d740a6e9724b443d16c9ab")
     require(all(h in jais3_doc for h in s7_hashes), "S7 release hashes equal those recorded at the freeze")
-    R.link_para(f"**Code, models, outputs:** package `athar` with {n_tests} tests and locked dependencies "
-                "(`uv.lock`); frozen classifiers (`models/`, `models_v2/`), stored predictions (`results/`), "
-                "pinned Hugging Face models (Table 14), a Streamlit demo (`app/`) and the technical report "
-                "(`docs/report.md`); S7 adapters: release ",
+    R.link_para(f"**Code, models, outputs:** package `athar` ({n_tests} tests, `uv.lock`); frozen "
+                "classifiers (`models/`, `models_v2/`), predictions (`results/`), pinned models (Table 14), "
+                "demo (`app/`), technical report (`docs/report.md`); S7 adapters: release ",
                 (f"{REPO_URL}/releases/tag/s7-adapters", "s7-adapters"),
-                " (hash-checked); S6 weights not stored.",
+                "; S6 weights not stored.",
                 align=WD_ALIGN_PARAGRAPH.JUSTIFY)
 
     # 3 ------------------------------------------------------------------------------------------
@@ -837,45 +850,44 @@ def build(commit: str, branch: str) -> Report:
     R.para(
         "The author wrote the test from scenario cards; a second native "
         f"speaker labelled {AGREE_TEST['n_compared']} items "
-        f"independently (intent κ = {AGREE_TEST['intent']['kappa']:.3f}, route κ = "
-        f"{AGREE_TEST['route']['kappa']:.3f}). For the **natural set**, collected after the freeze, "
-        "contributors wrote without AI tools a complete and an incomplete message per test "
-        "scenario; a seeded draw of two writers per scenario group (474 screened messages, 34 "
-        f"writers) gave {n_nat}, {n_conf} in families unseen in train/dev. Two annotators "
+        f"(intent κ = {AGREE_TEST['intent']['kappa']:.3f}, route κ = "
+        f"{AGREE_TEST['route']['kappa']:.3f}). For the **natural set**, contributors wrote without AI "
+        "tools a complete and an incomplete message per test scenario; a seeded draw of half of the 34 "
+        f"screened writers gave {n_nat}, {n_conf} in families unseen in train/dev. Two annotators "
         f"labelled all (intent κ = {AGREE_NAT['intent']['kappa']:.3f}, route κ = "
         f"{AGREE_NAT['route']['kappa']:.3f}) but chose the same slots on only "
         f"{AGREE_NAT['targets_exact_set']['agreement']:.0%} of {AGREE_NAT['targets_exact_set']['n']} "
         f"CLARIFY items and the same instant on {AGREE_NAT['datetime_same_instant']['agreement']:.0%} "
         f"of {AGREE_NAT['datetime_same_instant']['n']} ACT items; the author, who also wrote S1's lexicon, "
-        f"adjudicated the {load('results/natural/adjudication.json')['adjudicated']} disagreements alone "
-        "(see Table 7). "
+        f"adjudicated the {load('results/natural/adjudication.json')['adjudicated']} disagreements alone. "
         f"**v3** is the other {len(V3['writers'])} writers' {v3_n} "
         f"messages, labelled after its systems were frozen; {v3_adj} were adjudicated jointly (route κ = "
         f"{AGREE_V3['route']['kappa']:.3f}, same slots {AGREE_V3['targets_exact_set']['agreement']:.0%}).")
 
     R.h2("3.3 Pipeline and systems")
     R.para(
-        "**Shared pipeline:** message → normalizer → *intent recognizer* (the only part that differs) "
+        "**Shared pipeline:** message → normalizer → *intent recognizer* "
         "→ extractor → policy → route. The normalizer unifies alef, ya and taa marbuta variants, strips "
-        "diacritics and elongation and maps Arabic-Indic digits; a pattern-based extractor parses the "
-        "supported time expressions; the reminder text is what remains once request framing, "
-        "times and fillers are removed. The policy sends an unsupported intent to ABSTAIN, a supported "
-        "one with all slots to ACT, otherwise to CLARIFY, so STS differences come from intent. "
-        "Intent is isolated because out-of-scope detection is hard [6]; lexical models fit laptop CPUs. "
-        "Extraction is rule-based because resolving a time is date arithmetic and no span-labelled data "
-        "existed at the freeze (a learned tagger is tested in Finding 3).")
+        "diacritics and elongation and maps Arabic-Indic digits; pattern rules parse time "
+        "expressions; the reminder text is what remains after removing request framing, "
+        "times and fillers. A deterministic policy maps intent and missing slots to the "
+        "route (§3.1), so STS differences come from intent. "
+        "Intent is isolated as out-of-scope detection is hard [6]; lexical models fit laptop CPUs. "
+        "Extraction is rule-based: times need date arithmetic and no span-labelled data existed at the "
+        "freeze (see Finding 4).")
     R.para(
         "**Systems compared.** **S1:** hand-written trigger and out-of-scope lexicons, untrained. **S2:** word TF-IDF "
         "with class-balanced logistic regression [4]; **S3:** S2 plus character 2-4-grams for spelling "
         "variation; both fitted on train, with C and n-grams chosen by dev intent macro-F1 "
-        f"(S2: C = {FREEZE_C['S2']:g}; S3: C = {FREEZE_C['S3']:g}). **Oracle:** gold intents."
-        " **Core versions:** the shared normalizer, extractor and policy form the *core*, frozen "
-        "as v1.0; v1.1 adds one extractor fix drawn from the test errors (test oracle "
-        f"{f3(o['safe_task_success'])} → {C12['locked test']['oracle']['sts_v1.1']:.3f}), so the test then "
-        "becomes development data and v1.1 is scored only on new writers. **Extensions** (Appendix A): "
-        "S4-S7 replace only the intent recognizer (LLM prompts, embeddings, QLoRA [3]; **S6:** fine-tuned "
-        "MARBERTv2 [2]); **S8:** Jais-3-7B [12] does the whole "
-        "task by tool calling; **S9:** the policy checks S8's call (else S1).")
+        f"(S2: C = {FREEZE_C['S2']:g}; S3: C = {FREEZE_C['S3']:g}). **Oracle:** gold intents. "
+        "**Extensions** (Appendix A) replace only the recognizer: **S4** prompts an LLM "
+        "with 6 examples (Jais 2 8B [11] and 4 others), **S5** frozen embeddings, **S6** "
+        "fine-tunes MARBERTv2 [2], **S7** fine-tunes Jais 2 with QLoRA [3] on the same training set. "
+        "**S8:** Jais-3-7B [12] does the whole task by tool calling; **S9:** the policy checks S8's call "
+        "(else S1). **Core v1.1:** the shared *core* (normalizer, extractor, policy; "
+        "v1.0) plus one fix from the test errors (test oracle "
+        f"{f3(o['safe_task_success'])} → {C12['locked test']['oracle']['sts_v1.1']:.3f}), scored only on "
+        "new writers.")
 
     require("split and frozen 2026-10-12" in (ROOT / "docs/data_card.md").read_text(encoding="utf-8")
             and "Recruiting native contributors was not possible in the time available"
@@ -890,25 +902,36 @@ def build(commit: str, branch: str) -> Report:
     require(env_s6.get("device") == "cuda" and env_s6.get("gpu") == "Tesla T4"
             and "per S6 seed on CPU" in (ROOT / "docs/report_supplement.md").read_text(encoding="utf-8"),
             "section 3.4 hardware: S6 for v3 on a Kaggle T4; S6 on the locked test and natural set on CPU")
+    contract = (ROOT / "docs/task_contract.md").read_text(encoding="utf-8")
+    require("frozen 2026-10-07" in contract and "| deleting / cancelling |" in contract
+            and "Single turn only." in contract and "HANDOFF" not in contract
+            and "MASSIVE ar-SA test" in (ROOT / "docs/evaluation_protocol.md").read_text(encoding="utf-8"),
+            "section 3.4: contract frozen 7 Oct, single turn, deletion -> ABSTAIN, no HANDOFF; MASSIVE as OOD check")
     R.h2("3.4 Changes from the proposal")
     R.para(
-        "**Training data:** the proposal planned only hand-written items, but native writers could not be "
-        "recruited in time for the freeze (12 October); 19 of the first Google Form's 21 responses "
-        f"shared one pattern, likely AI-generated, and were discarded. The author's {n_all - n_drafted} requests, the only human texts, "
-        f"supplied the all-human test ({len(ITEMS['test'])}) so that no system is scored on its own training "
-        f"data; {drafted('train')} of {len(ITEMS['train'])} training items were therefore AI-drafted "
-        f"(`source: assistant_draft`; {n_all} items, {t1['pairs']} test pairs; planned "
-        "300, 20). Contributor messages arrived two weeks later and became two more test sets (RQ2). "
-        "**Hardware:** S1-S3, S5 and S6 (test, natural set) on a laptop CPU; S4, S7-S9 and S6 (v3) "
-        "on Kaggle T4s.")
+        "**Scope.** One message carries no account or calendar state, so authorization and hand-off "
+        "cannot be judged from text; HANDOFF, the delete tools and the authorization context were dropped "
+        "at the contract freeze (7 October), and deletions are ABSTAIN. **Data.** The proposal planned "
+        "about 700 items from MASSIVE ar-SA seeds rewritten by Qwen2.5-72B. That model could not run on "
+        "the available hardware and MASSIVE's Saudi/MSA requests fit project-manager reminders poorly, so "
+        "an AI assistant drafted requests from scenario cards and MASSIVE became an out-of-distribution "
+        "check. Native writers could not be recruited before the system freeze (12 October; 19 of 21 "
+        "Google Form responses shared one pattern and were discarded), so the author's "
+        f"{n_all - n_drafted} requests formed the all-human test "
+        f"({len(ITEMS['test'])}) and {drafted('train')} of {len(ITEMS['train'])} training items are "
+        "AI-drafted. "
+        "**Research question.** GPU access was not secured by the freeze, so rules vs classifiers on CPU "
+        "became primary and the proposal's QLoRA-vs-few-shot question an extension (RQ3). The "
+        "clarification-twin control, temperature scaling and cost analysis were not run; a dev-tuned "
+        "confidence gate replaced the guarded pipeline. CPU: S1-S3, S5, S6 (test, natural set); "
+        "Kaggle T4 GPUs: the rest.")
 
     # 4 ------------------------------------------------------------------------------------------
     R.h1("4. Evaluation and results")
     R.h2("4.1 Evaluation data and metrics")
     R.para(
         "**Evaluation data.** All three sets are native-written and cover all routes, incomplete "
-        "variants and in-domain out-of-scope requests; "
-        "most concern project management (§1). Test intervals span about "
+        "variants and in-domain out-of-scope requests, mostly about project management. Test intervals span about "
         "±0.09 STS, so the new-writer sets carry the conclusions. "
         "**Training data** is relevant (same tools, routes and contract) but "
         f"inadequate in quality and coverage: "
@@ -918,18 +941,17 @@ def build(commit: str, branch: str) -> Report:
         f"{reminder_share('train', 'فكرني'):.0%} of training reminders use «فكرني» and "
         f"{reminder_share('train', 'تذكير'):.0%} «تذكير», against "
         f"{reminder_share('test', 'فكرني'):.0%} and {reminder_share('test', 'تذكير'):.0%} in the test. "
-        "**Separation.** Splits follow scenario families under a hash-locked manifest; vocabularies "
-        "and hyper-parameters come from train/dev only; each set was scored once, after its systems were "
+        "**Separation.** Splits follow scenario families under a hash-locked manifest; features "
+        "and hyper-parameters use train/dev only; each set was scored once, after its systems were "
         "frozen. **Limitations.** The test is one writer's templated phrasing "
-        f"(52 sentence frames; {frames['frame_seen_in_train']} items share a frame with train) by the "
-        "author of S1's lexicon; natural and v3 test new writers, not new scenarios. C was tuned "
-        f"on {len(ITEMS['dev'])} mostly drafted dev items; grouped CV on train picks a larger C, still below "
-        "S1 on the test.")
+        f"(52 sentence frames; {frames['frame_seen_in_train']} items share one with train); natural and v3 test new writers, not new scenarios. C was tuned "
+        f"on {len(ITEMS['dev'])} mostly drafted dev items.")
     R.para(
         "**Metrics.** Besides STS: intent and route macro-F1 and the safety measures defined under Table 2. Intervals are family-level bootstraps (10,000 "
         "resamples) [8]; paired tests permute families [7], Holm-corrected [9]. **Pre-registered "
-        "hypotheses.** Natural set: rules beat TF-IDF; core v1.1 helps; S9 beats S8. v3: human training "
-        "data help TF-IDF and MARBERTv2.")
+        "hypotheses:** rules beat TF-IDF (Finding 1); human data help (Finding 2); core v1.1 helps "
+        f"(no: one item changed); S9 beats S8 (yes, {signed(N3['difference'])}, Holm p = "
+        f"{N3['p_holm']:.3f}, mostly as a rule fallback).")
 
     R.h2("4.2 Results")
     h1_, h2_ = cmp_["S2 vs S1"], cmp_["S3 vs S1"]
@@ -939,7 +961,9 @@ def build(commit: str, branch: str) -> Report:
         f"{N1['p_holm']:.4f}; 13 of 17 writers; Table 7). The "
         f"author's test agrees (Holm p ≤ {max(h1_['p_holm'], h2_['p_holm']):.3f}) but alone is "
         "inconclusive (Holm p 0.055-0.526 clustering by sentence frame, Table 6). "
-        "TF-IDF's extra test failures are all intent errors (Tables 10, 11).")
+        "TF-IDF's extra test failures are all intent errors (Tables 10, 11). "
+        f"**Safety:** of S1's {exec_n} natural calls, {harm_n} were harmful (wrong tool or time, or "
+        f"unwanted) and {lenient_items} had wrong wording.")
     # Tables 2 (locked test) and natural set share one table: same columns, one caption and header
     def main_row(name: str, m: dict, c: dict) -> list[str]:
         r = m["success_by_gold_route"]
@@ -958,17 +982,10 @@ def build(commit: str, branch: str) -> Report:
     require(round((nat_or11 - no["safe_task_success"]) * n_conf) == 1
             and round((NAT["summary"]["S1-v1.1"]["sts"] - n1["safe_task_success"]) * n_conf) == 1,
             "core v1.1 changed a single natural item")
-    R.para(
-        "**Other pre-registered tests.** Core v1.1 changed one natural item (oracle "
-        f"{f3(no['safe_task_success'])} → {nat_or11:.3f}). S9 beat S8 by {signed(N3['difference'])} (Holm p = "
-        f"{N3['p_holm']:.3f}), mostly as a fallback: in {s9_fallback} of the {s9_gain} item gains S1 answered "
-        "where S8 made no valid call. "
-        f"**Safety.** {harm_n} of S1's {exec_n} natural calls were harmful (wrong tool or time, or should "
-        f"not run), {lenient_items} more had wrong wording (test: {harm_t} of {exec_t} harmful).")
-    R.table("Main results. Unsafe: wrong or unneeded calls over all items (all) or calls made (ACT); Unn. "
-            "clar.: gold ACT answered with CLARIFY; Pairs: both pair members correct; last: success by gold route.",
+    R.table("Main results. Unsafe: wrong calls per item (all) or per call (ACT); Unn. clar.: asked "
+            "though complete.",
             ["System", "STS [95% CI]", "Intent F1", "Route F1", "Unsafe (all)", "Unsafe (ACT)",
-             "Unn. clar.", "Pairs", "ACT/CLAR/ ABST"], main_rows,
+             "Unn. clar.", "Pairs (both)", "Success ACT/ CLAR/ABST"], main_rows,
             widths=[2.55, 3.25, 1.2, 1.2, 1.3, 1.3, 1.15, 1.15, 2.9], bold_rows={0, 2, 5, 7})
     tbl = R.doc.tables[-1]
     for ri in (1, 6):  # the set rows span the whole table
@@ -986,13 +1003,12 @@ def build(commit: str, branch: str) -> Report:
     R.table(f"Registered v3 test ({v3_n} items, 17 further writers). Human data: natural-set messages "
             "added to training.",
             ["System", "Training data", "STS [95% CI]", "Success ACT / CLAR / ABST"],
-            [v3row("oracle (gold intent)", "–", "oracle-v1.1"),
-             v3row("S1 keyword rules", "none", "S1-v1.1"),
+            [v3row("S1 keyword rules", "none", "S1-v1.1"),
              v3row("S3 TF-IDF + char", "drafted + author", "S3-drafted"),
              v3row("S3 TF-IDF + char", "+ human data", "S3-human"),
              v3row("S6 MARBERTv2", "drafted + author", "S6-drafted (seed mean)"),
              v3row("S6 MARBERTv2", "+ human data", "S6-human (seed mean)")],
-            widths=[3.4, 3.0, 4.1, 5.5], bold_rows={3, 5})
+            widths=[3.4, 3.0, 4.1, 5.5], bold_rows={2, 4})
     R.para(
         "**Finding 2: in-domain human data close the gap.** On v3, adding human "
         f"messages raised S3 by {signed(v3a['difference'])} {ci(v3a['ci'])} (Holm p = "
@@ -1000,10 +1016,16 @@ def build(commit: str, branch: str) -> Report:
         f"p = {v3b['p_holm']:.4f}), mostly on out-of-scope requests. Not just more data: about "
         f"{n_human} human messages alone beat the {n_fit} drafted and author items "
         f"({signed(v3_ctrl['difference'])}, p = {v3_ctrl['p_value']:.3f}, descriptive). Retrained "
-        f"S3 equals the rules ({signed(v3_s3r['difference'])} {ci(v3_s3r['ci'])}); retrained MARBERTv2 "
+        f"S3 equals the rules; retrained MARBERTv2 "
         f"exceeds them ({signed(v3_s6r['difference'])} {ci(v3_s6r['ci'])}, estimate only). "
         "**Limitation:** only the human data share v3's scenario cards, so this shows that "
         "in-distribution data help, not that authorship does.")
+    R.para(
+        "**Finding 3 (RQ3, post hoc): adaptation beats prompting, not the rules.** With the same base "
+        "model, 4-bit format, training data and pipeline, QLoRA Jais 2 (S7) beat 6-shot Jais 2 (S4) on new "
+        f"writers by {signed(qv_d['difference'])} {ci(qv_d['ci'])} (Holm p = {qv_d['p_holm']:.4f}), almost "
+        f"all on out-of-scope requests (declined {qv_r['S7 QLoRA']:.3f} vs {qv_r['S4 few-shot']:.3f}); test: "
+        f"{signed(qv_t['S7 minus S4']['difference'])}, n.s. (Table 8).")
     require(all((1 - orc) / (1 - s1) > 0.5 for orc, s1 in (
         (o["safe_task_success"], t1["safe_task_success"]),
         (no["safe_task_success"], n1["safe_task_success"]),
@@ -1026,30 +1048,24 @@ def build(commit: str, branch: str) -> Report:
                     - AGREE_NAT["datetime_same_instant"]["agreement"]) < 1e-9,
             "ceiling split: validated against the adjudication; most oracle failures on agreed items")
     R.para(
-        "**Finding 3: the extractor sets the ceiling.** With gold intents "
+        "**Finding 4: the extractor sets the ceiling.** With gold intents "
         f"STS is {f3(no['safe_task_success'])} (natural) and "
-        f"{v3_or11:.3f} (v3). Of {n_act} complete "
-        f"natural requests the extractor gets {or_act_ok} fully right; {or_act[2]} fail on wording alone, "
-        f"{or_act[1]} on the instant, {or_act[3]} are re-asked. Label ambiguity explains little: "
-        f"{ca_or['agreed']['failures']} of the oracle's {ca_or['failures']} natural failures fall on the "
-        f"{ca_or['agreed']['n']} items both annotators labelled identically. Four post hoc rule fixes "
-        "raised every system on unseen v3 by "
-        f"{c12_lo:.3f}-{c12_hi:.3f} (core v1.2, Table 12). A learned "
-        "word tagger (logistic regression, no word lists, Table 13) trained on "
-        f"{lt_hv['training']['messages']} natural-set reminders got "
-        f"{lt_hv['text_learned']['correct']} of v3's {lt_hv['text_learned']['n']} complete reminders' text right "
-        f"(rules: {lt_hv['text_rules']['correct']}), raising the v3 oracle by "
-        f"{signed(lt_hv['difference'])} {ci(lt_hv['ci'])} (p = {lt_hv['p_value']:.3f}, exploratory); "
-        f"trained on drafted data, {signed(lt_dv['difference'])}.")
+        f"{v3_or11:.3f} (v3). Of {n_act} complete natural requests, {or_act_ok} are right; "
+        f"{or_act[2]} fail on wording alone (e.g. «محتاج», \"I need\", left in the text; Table 9), "
+        f"{or_act[1]} on the instant, {or_act[3]} are re-asked. Label ambiguity explains little "
+        f"({ca_or['agreed']['failures']} of {ca_or['failures']} oracle failures are on items both "
+        f"annotators agreed on). Post hoc, four rule fixes "
+        f"raised every system on unseen v3 by {c12_lo:.3f}-{c12_hi:.3f} (Table 12); a word tagger learned "
+        f"from {lt_hv['training']['messages']} human reminders raised its oracle by "
+        f"{signed(lt_hv['difference'])} {ci(lt_hv['ci'])} (exploratory, Table 13).")
 
     # 5 ------------------------------------------------------------------------------------------
     R.h1("5. Conclusion")
     R.para(
-        f"We met O1-O5 with a {n_all}-item benchmark and tests by {n_writers + len(V3['writers'])} other "
-        "writers. **RQ1:** no; trained on mostly AI-drafted data, TF-IDF lost to the rules by "
-        f"{N1['difference']:.3f} STS. **RQ2:** yes; in-domain human data closed the gap (in-distribution "
-        "data; authorship not isolated). The extractor, not label ambiguity, limits every "
-        "system; learning it from in-domain data is the next step.")
+        "**RQ1:** no; with mostly AI-drafted data TF-IDF lost to the rules "
+        f"({N1['difference']:.3f} STS). **RQ2:** yes; in-domain human data closed the gap (authorship "
+        f"not isolated). **RQ3:** QLoRA beat few-shot Jais 2 ({signed(qv_d['difference'])}), not the "
+        "rules. The extractor limits every system; learning it is next.")
 
     # References ----------------------------------------------------------------------------------
     R.h1("References")
@@ -1318,8 +1334,8 @@ def build(commit: str, branch: str) -> Report:
             ltrows, widths=[4.4, 1.3, 2.0, 2.4, 3.4, 1.1, 1.4])
 
     R.h1("Appendix C. Reproducing the results")
-    R.para("All commands run from the repository root on a CPU; T2 stands for Table 2. The five "
-           "analysis scripts (T2-T10) rebuild their tables from the stored outputs and reproduce the "
+    R.para("All commands run from the repository root on a CPU; T2 stands for Table 2. The six "
+           "analysis scripts (T2-T10, Finding 3) rebuild their results from the stored outputs and reproduce the "
            "committed files exactly (Table 3 is read from `results/v3/evaluation.json`; Table 7 also needs the private labelling sheets in "
            "`data/raw/private/`, which are not shared); the encoder commands retrain S5/S6 (slow on "
            "CPU). The GPU systems (S4, S7, S8) were run, and S7 was trained, with "
@@ -1331,6 +1347,7 @@ def build(commit: str, branch: str) -> Report:
         "uv run python scripts/natural_tables.py                     # T2",
         "uv run python scripts/posthoc_analysis.py --out results/posthoc        # T6",
         "uv run python scripts/posthoc_llm_vs_rules.py               # T8",
+        "uv run python scripts/posthoc_qlora_vs_fewshot.py           # 4.2, Finding 3",
         "uv run --with openpyxl python scripts/natural_sensitivity.py           # T7",
         "uv run --extra neural python scripts/posthoc_encoders_human.py encoders # T4",
         "uv run --extra neural python scripts/posthoc_encoders_human.py human   # T5",
@@ -1453,7 +1470,44 @@ def audit_numbers(blocks: list[tuple[str, str]]) -> None:
     print("number audit: every decimal in the main report is traceable")
 
 
+def _pdf_main_report_end(pdf: Path) -> tuple[int, int]:
+    """(pages, page on which the Conclusion ends), read from the PDF with poppler's pdftotext."""
+    info = subprocess.run(["pdfinfo", str(pdf)], capture_output=True, text=True, check=True).stdout
+    pages = int(re.search(r"^Pages:\s+(\d+)", info, re.M).group(1))
+    for page in range(1, pages + 1):
+        text = subprocess.run(["pdftotext", "-f", str(page), "-l", str(page), "-layout", str(pdf), "-"],
+                              capture_output=True, text=True, check=True).stdout
+        lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
+        if "References" in lines:  # the heading; the main report ends before it
+            return pages, page - 1 if lines.index("References") == 0 else page
+    sys.exit("PDF check: no References heading found")
+
+
+def _to_pdf_macos(docx: Path, pdf: Path) -> None:
+    """Microsoft Word for Mac through AppleScript. Word is sandboxed, so it works on a copy inside
+    its own container; needs poppler (`brew install poppler`) for the page check."""
+    import shutil
+
+    box = Path.home() / "Library/Containers/com.microsoft.Word/Data/Documents/athar_build"
+    box.mkdir(parents=True, exist_ok=True)
+    src, out = box / docx.name, box / pdf.name
+    shutil.copyfile(docx, src)
+    out.unlink(missing_ok=True)
+    script = (f'tell application "Microsoft Word"\n open (POSIX file "{src}" as alias)\n delay 2\n'
+              f' set d to active document\n save as d file name "{out}" file format format PDF\n'
+              f' close d saving no\nend tell')
+    subprocess.run(["osascript", "-e", script], check=True)
+    shutil.copyfile(out, pdf)
+    pages, end = _pdf_main_report_end(pdf)
+    print(f"pages={pages} main_report_ends_on_page={end}")
+    if end > MAIN_PAGE_LIMIT:
+        sys.exit(f"the main report ends on page {end}; the limit is {MAIN_PAGE_LIMIT} pages")
+
+
 def to_pdf(docx: Path, pdf: Path) -> None:
+    if sys.platform == "darwin":
+        _to_pdf_macos(docx, pdf)
+        return
     ps = (f"$w = New-Object -ComObject Word.Application; $w.Visible = $false; "
           f"$d = $w.Documents.Open('{docx}'); $d.SaveAs([ref]'{pdf}', [ref]17); "
           f"$p = $d.ComputeStatistics(2); "

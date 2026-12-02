@@ -17,7 +17,10 @@ No real reminders or alarms are created.
 **Final report (4 pages + appendices):** built from the committed results by
 [final_report/build_report.py](final_report/build_report.py)
 (`uv run --with python-docx python final_report/build_report.py --pdf`; the PDF step uses
-Microsoft Word on Windows). The full technical report is [docs/report.md](docs/report.md).
+Microsoft Word, on Windows or on macOS (where it also needs poppler's `pdfinfo`/`pdftotext` for the
+four-page check)). The built PDF, [final_report/ATHAR_Chat_Final_Report.pdf](final_report/ATHAR_Chat_Final_Report.pdf),
+is committed right after the commit it names. Report section 3.4 lists every change from the course
+proposal. The full technical report is [docs/report.md](docs/report.md).
 
 **Results:** On the locked test (120 author-written requests), the keyword
 rules (S1, STS 0.767) beat both classifiers (S2 0.600, S3 0.625). The gap is significant under the
@@ -37,6 +40,10 @@ messages come from the same collection as the evaluation set, so source and matc
 Post hoc ([scripts/posthoc_llm_vs_rules.py](scripts/posthoc_llm_vs_rules.py)), no LLM intent
 recognizer beats the rules significantly on either set: on new writers Jais-3-3.7B is +0.025
 [−0.016, 0.070] and QLoRA Jais 2 +0.011, and only Jais 2 8B (few-shot) differs, worse.
+The proposal's own question, post hoc ([scripts/posthoc_qlora_vs_fewshot.py](scripts/posthoc_qlora_vs_fewshot.py)):
+with the same base model and format, QLoRA Jais 2 beats 6-shot Jais 2 on new writers by +0.112
+[0.058, 0.172] (Holm p = 0.0004), almost all on out-of-scope requests; on the locked test the gain
+is +0.028 (Holm p = 0.22).
 
 On 236 messages from 17 further writers (protocol v3, registered before any v3 system existed),
 adding the natural-set human messages to training raised S3 by +0.089 (Holm p = 0.002) and
@@ -51,8 +58,9 @@ all systems share the same normalizer, argument extractor, execution policy and 
 ## From Jais 2 to Jais 3
 
 The evaluation protocol ([docs/evaluation_protocol.md](docs/evaluation_protocol.md)) pre-registered
-**Jais 2 8B** as the Arabic LLM baseline, an extension beyond the course proposal's CPU-only core
-comparison, and it remains the pre-registered S4 model. On **2026-10-15**, after the models were frozen but before the test split was opened,
+**Jais 2 8B** as the Arabic LLM baseline. It was the course proposal's base model; once the CPU
+comparison of rules and classifiers became primary (GPU access was not secured by the freeze; report
+section 3.4), the LLM track became an extension, and Jais 2 remains the pre-registered S4 model. On **2026-10-15**, after the models were frozen but before the test split was opened,
 MBZUAI's Institute of Foundation Models, Inception42 and Cerebras released **Jais 3**, with native
 tool calling and selectable reasoning. The LLM track was extended to use it. The core comparison
 (H1-H3), the data and the metrics did not change:
@@ -86,7 +94,7 @@ entry: [evaluation_protocol.md](docs/evaluation_protocol.md), section 10, 2026-1
 ## Layout
 
 ```
-final_report/    the course report only: its builder, and the built .docx/.pdf (not committed)
+final_report/    the course report only: its builder, its text export and the built PDF (the .docx is not committed)
 docs/            supporting documents: HLD, task contract, annotation guide, data card, protocols
 src/athar/       shared core: normalizer, time/argument extractor, policy, responses, schema;
                  agent.py = S8 end-to-end tool calling (Jais 3)

@@ -873,6 +873,23 @@ extractor was not built in this project (section 11).
   new writers (section 9.1). The TF-IDF model trained with about 215 human messages comes within the
   uncertainty of this set (section 9.2).
 
+### 9.6 The proposal's question: QLoRA versus few-shot Jais 2 (post hoc, 2026-12-02)
+
+The course proposal's primary comparison was an adapted Jais 2 against a few-shot Jais 2. Both were
+run (S7 and S4 Jais 2 8B) with the same base model, numeric format (`nf4-fp32`), training split and
+core v1, but were compared only with the rules. `scripts/posthoc_qlora_vs_fewshot.py` applies the
+pre-registered family-level test and bootstrap to their stored outputs (Holm over the two sets;
+[posthoc_analyses.md](posthoc_analyses.md)):
+
+| Set | S4 Jais 2, 6-shot | S7 Jais 2 + QLoRA (3 seeds) | S7 − S4 [95% CI] | Holm p |
+|---|---|---|---|---|
+| natural (238) | 0.618 | 0.730 | +0.112 [0.058, 0.172] | 0.0004 |
+| locked test (120) | 0.758 | 0.786 | +0.028 [−0.008, 0.070] | 0.22 |
+
+On new writers the gain is almost all on out-of-scope requests (declined 0.870 vs 0.475, n = 59);
+ACT and CLARIFY differ by less than 0.03. Adaptation helps the LLM where prompting fails most, but
+neither system beats the rules (section 8.4). The final report gives this as RQ3 (exploratory).
+
 ---
 
 ## 10. Limitations and threats to validity

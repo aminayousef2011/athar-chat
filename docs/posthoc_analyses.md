@@ -94,7 +94,7 @@ This analysis is post hoc and was chosen after the results were known; the repor
 
 ## 2026-11-28: a learned reminder-text extractor (final-report review)
 
-**Question.** Finding 3 shows that the hand-written extractor limits every system, but no learned
+**Question.** Finding 3 (now Finding 4) shows that the hand-written extractor limits every system, but no learned
 alternative was tried. Can a reminder-text extractor learned from labelled messages replace the
 hand-written framing and filler lists?
 
@@ -113,6 +113,28 @@ evaluated with gold intents against oracle v1.1, family-level paired test (unadj
 Adding core v1.1's word lists as a feature and output filter changed no score. All v3 scenario cards
 also occur in the natural set, so the human-trained gain is in-distribution, as in Finding 2.
 
-**Consequence for the report.** Finding 3, the abstract and the conclusion report the result as
+**Consequence for the report.** Finding 3 (now Finding 4), the abstract and the conclusion report the result as
 exploratory (Table 13); §3.3 states why time resolution stays rule-based. Only aggregates of v3
 were read.
+
+## 2026-12-02: the proposal's primary hypothesis, QLoRA vs few-shot Jais 2 (final-report review)
+
+**Question.** The course proposal's primary comparison was a LoRA-adapted Jais 2 against a
+few-shot Jais 2. Both systems were run (S7: Jais 2 8B + QLoRA, seeds 0-2; S4: Jais 2 8B, 6-shot
+with prior calibration), but only compared with the rules (above). Does adaptation beat prompting
+of the same model?
+
+**Method.** `scripts/posthoc_qlora_vs_fewshot.py` → `results/posthoc/qlora_vs_fewshot.json`.
+Nothing is rerun: same stored per-item outputs and loaders as `posthoc_llm_vs_rules.py`, the
+family-level paired randomization test and bootstrap of `configs/eval.yaml` (same seed), Holm over
+the two sets. Both systems ran in the same numeric format (`nf4-fp32`), with the same training
+split (S7's fine-tuning data, S4's exemplars) and the core v1 extractor and policy.
+
+**Result.** Natural set (238): S7 0.730 vs S4 0.618, +0.112 [0.058, 0.172], Holm p 0.0004. Almost
+all of the gain is on out-of-scope requests (declined 0.870 vs 0.475, n = 59); ACT and CLARIFY
+differ by less than 0.03. Locked test (120): +0.028 [−0.008, 0.070], Holm p 0.22. Neither system
+beats the rules significantly (previous section).
+
+**Consequence for the report.** Added as RQ3 (exploratory, the proposal's question) and Finding 3 (the extractor finding became Finding 4);
+report section 3.4 now lists every change from the proposal (scope, data source, research
+question, dropped analyses). Post hoc and chosen after the results were known; labelled so.
