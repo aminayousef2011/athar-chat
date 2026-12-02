@@ -24,7 +24,18 @@ import natural_run_notebooks as nat  # noqa: E402
 
 OUT = nat.ROOT / "dist" / "v3_runs"
 V3 = {**nat.COMMON,
-      "EVAL_MANIFEST = MANIFEST": 'EVAL_MANIFEST = f"{KIT}/data/v3/manifest.json"   # v3 set (post hoc RQ3)'}
+      "EVAL_MANIFEST = MANIFEST": 'EVAL_MANIFEST = f"{KIT}/data/v3/manifest.json"   # v3 set (post hoc RQ3)',
+      # several attached datasets (an older kit, the S7 adapters) can hold a wheel; the last path in
+      # sort order may be a kit without the v3 texts, so take only a kit that holds them
+      "WHEEL = _wheels[-1]": (
+          '_v3 = [w for w in _wheels if os.path.isfile(os.path.join(os.path.dirname(w), '
+          '"data", "raw", "private", "v3", "v3.jsonl"))]\n'
+          'print("kits found:", [os.path.dirname(w) for w in _wheels])\n'
+          'if not _v3:\n'
+          '    raise FileNotFoundError("no attached kit holds data/raw/private/v3/v3.jsonl: attach the kit built "\n'
+          '                            "with `build_kaggle_kit.py --v3` (latest version). Kits seen: "\n'
+          '                            + ", ".join(os.path.dirname(w) for w in _wheels))\n'
+          'WHEEL = _v3[-1]')}
 RUNS = {"run3_s4_jais2_v3": nat.RUNS["run3_s4_jais2"], "run5_s7_v3": nat.RUNS["run5_s7"]}
 
 
