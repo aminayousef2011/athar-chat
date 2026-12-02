@@ -710,6 +710,9 @@ def build(commit: str, branch: str) -> Report:
                     for k, v in qv_n["by_gold_route"].items() if k != "ABSTAIN"),
             "QLoRA beats few-shot Jais 2 on new writers (not on the test), almost all on out-of-scope requests")
     len_s1 = SENS["locked gold, lenient reminder text"]["systems"]["S1"]
+    N1b = SENS["second annotator's labels (1 invalid dropped)"]["N1 S1 vs S2"]
+    require(N1b["difference"] > 0 and N1b["ci"][0] > 0 and N1b["p_value"] < 0.05,
+            "rules still lead TF-IDF on the second annotator's own labels")
     lenient_items = round(act_fail[2])  # S1's text-only ACT failures on the locked gold
     require(lenient_items > 0 and abs(n1["safe_task_success"] + lenient_items / n_conf - len_s1) < 5e-4,
             "S1 natural items rescued by the lenient reminder-text rule")
@@ -900,7 +903,7 @@ def build(commit: str, branch: str) -> Report:
     env_s6 = load("results/v3/environment_s6.json")
     require(env_s6.get("device") == "cuda" and env_s6.get("gpu") == "Tesla T4"
             and "per S6 seed on CPU" in (ROOT / "docs/report_supplement.md").read_text(encoding="utf-8"),
-            "section 3.4 hardware: S6 for v3 on a Kaggle T4; S6 on the locked test and natural set on CPU")
+            "Table 4 hardware: S6 for v3 on a Kaggle T4; S6 on the locked test and natural set on CPU")
     contract = (ROOT / "docs/task_contract.md").read_text(encoding="utf-8")
     require("frozen 2026-10-07" in contract and "| deleting / cancelling |" in contract
             and "Single turn only." in contract and "HANDOFF" not in contract
@@ -922,8 +925,7 @@ def build(commit: str, branch: str) -> Report:
         "**Research question.** GPU access was not secured by the freeze, so rules vs classifiers on CPU "
         "became primary and the proposal's QLoRA-vs-few-shot question an extension (RQ3). The "
         "clarification-twin control, temperature scaling and cost analysis were not run; a dev-tuned "
-        "confidence gate replaced the guarded pipeline. CPU: S1-S3, S5, S6 (test, natural set); "
-        "Kaggle T4 GPUs: the rest.")
+        "confidence gate replaced the guarded pipeline.")
 
     # 4 ------------------------------------------------------------------------------------------
     R.h1("4. Evaluation and results")
@@ -956,7 +958,9 @@ def build(commit: str, branch: str) -> Report:
     R.para(
         "**Finding 1: rules beat drafted-data classifiers.** On new writers (Table 2) "
         f"rules lead TF-IDF by {signed(N1['difference'])} {ci(N1['ci'])} STS (Holm p = "
-        f"{N1['p_holm']:.4f}; 13 of 17 writers; Table 7). The "
+        f"{N1['p_holm']:.4f}; 13 of 17 writers). The adjudication does not drive it: on the second "
+        f"annotator's own labels the lead is {signed(N1b['difference'])} [{N1b['ci'][0]:.3f}, "
+        f"{N1b['ci'][1]:.3f}] (Table 7). The "
         f"author's test agrees (Holm p ≤ {max(h1_['p_holm'], h2_['p_holm']):.3f}) but alone is "
         "inconclusive (Holm p 0.055-0.526 clustering by sentence frame, Table 6). "
         "TF-IDF's extra test failures are all intent errors (Tables 10, 11). "
@@ -1019,8 +1023,8 @@ def build(commit: str, branch: str) -> Report:
         "**Limitation:** only the human data share v3's scenario cards, so it shows "
         "in-domain data help, not authorship.")
     R.para(
-        "**Finding 3 (RQ3, post hoc): adaptation beats prompting, not the rules.** Same model, data, "
-        "pipeline: QLoRA Jais 2 (S7) beat 6-shot Jais 2 (S4) on new "
+        "**Finding 3 (RQ3, post hoc): adaptation beats prompting, not the rules.** With the same model, "
+        "data and pipeline, QLoRA Jais 2 (S7) beat 6-shot Jais 2 (S4) on new "
         f"writers by {signed(qv_d['difference'])} {ci(qv_d['ci'])} (Holm p = {qv_d['p_holm']:.4f}), mostly "
         f"on out-of-scope requests ({qv_r['S7 QLoRA']:.3f} vs {qv_r['S4 few-shot']:.3f}); test "
         "n.s. (Table 4).")
