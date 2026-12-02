@@ -22,7 +22,7 @@ Research questions. (RQ1) With the extractor and policy shared, does supervised 
 ## 2. Deliverables
 
 
-• Repository: https://github.com/aminayousef2011/athar-chat (branch report-tier1), commit 82cc33cb951bd5a45f2c48fcbd1b5f5ccc964e82; this PDF is built from it.
+• Repository: https://github.com/aminayousef2011/athar-chat (branch report-tier1), commit 4a098d20180627d5a84c1a06f522cc95a57f56f6; this PDF is built from it.
 
 
 • Data: benchmark (458) data/athar.jsonl, splits data/splits/manifest.json, natural set (247) data/natural/natural.jsonl, v3 data/v3/manifest.json (texts private); data card and guides in docs/; data licence CC BY 4.0 (data/LICENSE).
@@ -67,7 +67,7 @@ Systems compared. S1: hand-written trigger and out-of-scope lexicons, untrained.
 ## 3.4 Changes from the proposal
 
 
-Scope. One message carries no account or calendar state, so authorization and hand-off cannot be judged from text; HANDOFF, the delete tools and the authorization context were dropped at the contract freeze (7 October), and deletions are ABSTAIN. Data. The proposal planned about 700 items from MASSIVE ar-SA seeds rewritten by Qwen2.5-72B. That model could not run on the available hardware and MASSIVE's Saudi/MSA requests fit project-manager reminders poorly, so an AI assistant drafted requests from scenario cards and MASSIVE became an out-of-distribution check. Native writers could not be recruited before the system freeze (12 October; 19 of 21 Google Form responses shared one pattern and were discarded), so the author's 158 requests formed the all-human test (120) and 261 of 298 training items are AI-drafted. Research question. GPU access was not secured by the freeze, so rules vs classifiers on CPU became primary and the proposal's QLoRA-vs-few-shot question an extension (RQ3). The clarification-twin control, temperature scaling and cost analysis were not run; a dev-tuned confidence gate replaced the guarded pipeline. CPU: S1-S3, S5, S6 (test, natural set); Kaggle T4 GPUs: the rest.
+Scope. One message carries no account or calendar state, so authorization and hand-off cannot be judged from text; HANDOFF, the delete tools and the authorization context were dropped at the contract freeze (7 October), and deletions are ABSTAIN. Data. The proposal planned about 700 items from MASSIVE ar-SA seeds rewritten by Qwen2.5-72B. That model could not run on the available hardware and MASSIVE's Saudi/MSA requests fit project-manager reminders poorly, so an AI assistant drafted requests from scenario cards and MASSIVE became an out-of-distribution check. Native writers could not be recruited before the system freeze (12 October; 19 of 21 Google Form responses shared one pattern and were discarded), so the author's 158 requests formed the all-human test (120) and 261 of 298 training items are AI-drafted. Research question. GPU access was not secured by the freeze, so rules vs classifiers on CPU became primary and the proposal's QLoRA-vs-few-shot question an extension (RQ3). The clarification-twin control, temperature scaling and cost analysis were not run; a dev-tuned confidence gate replaced the guarded pipeline.
 
 
 ## 4. Evaluation and results
@@ -85,7 +85,7 @@ Metrics. Besides STS: intent/route macro-F1 and the safety measures defined unde
 ## 4.2 Results
 
 
-Finding 1: rules beat drafted-data classifiers. On new writers (Table 2) rules lead TF-IDF by +0.206 [0.129, 0.287] STS (Holm p = 0.0003; 13 of 17 writers; Table 7). The author's test agrees (Holm p ≤ 0.005) but alone is inconclusive (Holm p 0.055-0.526 clustering by sentence frame, Table 6). TF-IDF's extra test failures are all intent errors (Tables 10, 11). Safety: of S1's 94 natural calls, 19 were harmful (wrong tool, time, or unwanted), 17 were misworded.
+Finding 1: rules beat drafted-data classifiers. On new writers (Table 2) rules lead TF-IDF by +0.206 [0.129, 0.287] STS (Holm p = 0.0003; 13 of 17 writers). The adjudication does not drive it: on the second annotator's own labels the lead is +0.186 [0.112, 0.263] (Table 7). The author's test agrees (Holm p ≤ 0.005) but alone is inconclusive (Holm p 0.055-0.526 clustering by sentence frame, Table 6). TF-IDF's extra test failures are all intent errors (Tables 10, 11). Safety: of S1's 94 natural calls, 19 were harmful (wrong tool, time, or unwanted), 17 were misworded.
 
 
 Table 2. Main results. Unsafe: wrong calls per item (all) or per call (ACT); Unn. clar.: asked though complete.
@@ -114,7 +114,7 @@ Table 3. Registered v3 test (236 items, 17 further writers). Human data: natural
 Finding 2: in-domain human data close the gap. On v3, adding human messages raised S3 by +0.089 [0.037, 0.150] (Holm p = 0.002) and MARBERTv2 by +0.088 [0.049, 0.134] (Holm p = 0.0002), mostly on out-of-scope requests. Not just size: 215 human messages alone beat 338 drafted and author items (+0.089, descriptive). Retrained, S3 equals the rules and MARBERTv2 exceeds them (+0.048 [0.013, 0.091], estimate only). Limitation: only the human data share v3's scenario cards, so it shows in-domain data help, not authorship.
 
 
-Finding 3 (RQ3, post hoc): adaptation beats prompting, not the rules. Same model, data, pipeline: QLoRA Jais 2 (S7) beat 6-shot Jais 2 (S4) on new writers by +0.112 [0.058, 0.172] (Holm p = 0.0004), mostly on out-of-scope requests (0.870 vs 0.475); test n.s. (Table 4).
+Finding 3 (RQ3, post hoc): adaptation beats prompting, not the rules. With the same model, data and pipeline, QLoRA Jais 2 (S7) beat 6-shot Jais 2 (S4) on new writers by +0.112 [0.058, 0.172] (Holm p = 0.0004), mostly on out-of-scope requests (0.870 vs 0.475); test n.s. (Table 4).
 
 
 Finding 4: the extractor sets the ceiling. With gold intents STS is 0.786 (natural) and 0.669 (v3). Of 91 complete natural requests, 63 are right; 17 fail on wording alone (e.g. «محتاج», "I need", left in the text; Table 9), 7 on the instant, 4 are re-asked. Label ambiguity explains little (35 of 51 oracle failures are on items both annotators agreed on). Post hoc, rule fixes raised every v3 system (Table 12) and a word tagger learned from 61 human reminders raised the oracle by +0.038 [0.013, 0.067] (Table 13).
