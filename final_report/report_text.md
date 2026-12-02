@@ -22,10 +22,10 @@ Research questions. (RQ1) With the extractor and policy shared, does supervised 
 ## 2. Deliverables
 
 
-• Repository: https://github.com/aminayousef2011/athar-chat (branch report-tier1), commit dc4688ae7b43e1a37928815faaa2e0bf8377ff9a; this PDF is built from it.
+• Repository: https://github.com/aminayousef2011/athar-chat (branch report-tier1), commit 82cc33cb951bd5a45f2c48fcbd1b5f5ccc964e82; this PDF is built from it.
 
 
-• Data: benchmark (458) data/athar.jsonl, splits data/splits/manifest.json, natural set (247) data/natural/natural.jsonl, v3 data/v3/manifest.json (texts private); data card and guides in docs/; research consent, no public licence.
+• Data: benchmark (458) data/athar.jsonl, splits data/splits/manifest.json, natural set (247) data/natural/natural.jsonl, v3 data/v3/manifest.json (texts private); data card and guides in docs/; data licence CC BY 4.0 (data/LICENSE).
 
 
 • Code, models, outputs: package athar (407 tests, uv.lock); frozen classifiers (models/, models_v2/), predictions (results/), pinned models (Table 14), demo (app/), technical report (docs/report.md); S7 adapters: release s7-adapters; S6 weights not stored.
