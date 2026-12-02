@@ -31,7 +31,14 @@ FILES = [
 ]
 
 
+V3_TEXTS = "data/raw/private/v3/v3.jsonl"
+
+
 def main() -> int:
+    # --v3: the kit is for scripts/v3_jais2_notebooks.py, so the private v3 texts must be in it
+    if "--v3" in sys.argv[1:] and not (ROOT / V3_TEXTS).exists():
+        sys.exit(f"--v3: {V3_TEXTS} not found on this computer. Build the kit where the v3 texts are "
+                 "(the machine used for the v3 labelling); nothing written")
     if KIT.exists():
         shutil.rmtree(KIT)
     KIT.mkdir(parents=True)
@@ -52,7 +59,7 @@ def main() -> int:
     wheel = next(KIT.glob("*.whl")).name
     print(f"wrote {archive.relative_to(ROOT)} ({archive.stat().st_size / 1024:.0f} KB): {wheel}, "
           + ", ".join(copied))
-    if "data/raw/private/v3/v3.jsonl" in copied:
+    if V3_TEXTS in copied:
         print("WARNING: this kit holds the private v3 texts: upload it as a PRIVATE Kaggle dataset only")
     return 0
 
