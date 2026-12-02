@@ -22,7 +22,7 @@ Research questions. (RQ1) With the extractor and policy shared, does supervised 
 ## 2. Deliverables
 
 
-• Repository: https://github.com/aminayousef2011/athar-chat (branch report-tier1), commit 092661add964acdc194db665e628cc4969e1ffaf; this PDF is built from it.
+• Repository: https://github.com/aminayousef2011/athar-chat (branch report-tier1), commit dc4688ae7b43e1a37928815faaa2e0bf8377ff9a; this PDF is built from it.
 
 
 • Data: benchmark (458) data/athar.jsonl, splits data/splits/manifest.json, natural set (247) data/natural/natural.jsonl, v3 data/v3/manifest.json (texts private); data card and guides in docs/; research consent, no public licence.
@@ -79,13 +79,13 @@ Scope. One message carries no account or calendar state, so authorization and ha
 Evaluation data. All three sets are native-written and cover all routes, incomplete variants and in-domain out-of-scope requests, mostly about project management. Test intervals span about ±0.09 STS, so the new-writer sets carry the conclusions. Training data is relevant (same tools, routes and contract) but inadequate in quality and coverage: 64% are code-switched against 20% of the test and 35% of the natural set; 88% of training reminders use «فكرني» and 5% «تذكير», against 50% and 42% in the test. Separation. Splits follow scenario families under a hash-locked manifest; features and hyper-parameters use train/dev only; each set was scored once, after its systems were frozen. Limitations. The test is one writer's templated phrasing (52 sentence frames; 59 items share one with train); natural and v3 test new writers, not new scenarios. C was tuned on 40 mostly drafted dev items.
 
 
-Metrics. Besides STS: intent and route macro-F1 and the safety measures defined under Table 2. Intervals are family-level bootstraps (10,000 resamples) [8]; paired tests permute families [7], Holm-corrected [9]. Pre-registered hypotheses: rules beat TF-IDF (Finding 1); human data help (Finding 2); core v1.1 helps (no: one item changed); S9 beats S8 (yes, +0.102, Holm p = 0.001, mostly as a rule fallback).
+Metrics. Besides STS: intent/route macro-F1 and the safety measures defined under Table 2. Intervals are family-level bootstraps (10,000 resamples) [8]; paired tests permute families [7], Holm-corrected [9]. Pre-registered hypotheses: rules beat TF-IDF (Finding 1); human data help (Finding 2); core v1.1 helps (no: one item changed); S9 beats S8 (yes; Appendix A).
 
 
 ## 4.2 Results
 
 
-Finding 1: rules beat drafted-data classifiers. On new writers (Table 2) rules lead TF-IDF by +0.206 [0.129, 0.287] STS (Holm p = 0.0003; 13 of 17 writers; Table 7). The author's test agrees (Holm p ≤ 0.005) but alone is inconclusive (Holm p 0.055-0.526 clustering by sentence frame, Table 6). TF-IDF's extra test failures are all intent errors (Tables 10, 11). Safety: of S1's 94 natural calls, 19 were harmful (wrong tool or time, or unwanted) and 17 had wrong wording.
+Finding 1: rules beat drafted-data classifiers. On new writers (Table 2) rules lead TF-IDF by +0.206 [0.129, 0.287] STS (Holm p = 0.0003; 13 of 17 writers; Table 7). The author's test agrees (Holm p ≤ 0.005) but alone is inconclusive (Holm p 0.055-0.526 clustering by sentence frame, Table 6). TF-IDF's extra test failures are all intent errors (Tables 10, 11). Safety: of S1's 94 natural calls, 19 were harmful (wrong tool, time, or unwanted), 17 were misworded.
 
 
 Table 2. Main results. Unsafe: wrong calls per item (all) or per call (ACT); Unn. clar.: asked though complete.
@@ -111,19 +111,19 @@ Table 3. Registered v3 test (236 items, 17 further writers). Human data: natural
 | S6 MARBERTv2 | drafted + author | 0.549 [0.488, 0.610] | 0.60 / 0.52 / 0.50 |
 | S6 MARBERTv2 | + human data | 0.637 [0.580, 0.693] | 0.62 / 0.53 / 0.88 |
 
-Finding 2: in-domain human data close the gap. On v3, adding human messages raised S3 by +0.089 [0.037, 0.150] (Holm p = 0.002) and MARBERTv2 by +0.088 [0.049, 0.134] (Holm p = 0.0002), mostly on out-of-scope requests. Not just more data: about 215 human messages alone beat the 338 drafted and author items (+0.089, p = 0.004, descriptive). Retrained S3 equals the rules; retrained MARBERTv2 exceeds them (+0.048 [0.013, 0.091], estimate only). Limitation: only the human data share v3's scenario cards, so this shows that in-distribution data help, not that authorship does.
+Finding 2: in-domain human data close the gap. On v3, adding human messages raised S3 by +0.089 [0.037, 0.150] (Holm p = 0.002) and MARBERTv2 by +0.088 [0.049, 0.134] (Holm p = 0.0002), mostly on out-of-scope requests. Not just size: 215 human messages alone beat 338 drafted and author items (+0.089, descriptive). Retrained, S3 equals the rules and MARBERTv2 exceeds them (+0.048 [0.013, 0.091], estimate only). Limitation: only the human data share v3's scenario cards, so it shows in-domain data help, not authorship.
 
 
-Finding 3 (RQ3, post hoc): adaptation beats prompting, not the rules. With the same base model, 4-bit format, training data and pipeline, QLoRA Jais 2 (S7) beat 6-shot Jais 2 (S4) on new writers by +0.112 [0.058, 0.172] (Holm p = 0.0004), almost all on out-of-scope requests (declined 0.870 vs 0.475); test: +0.028, n.s. (Table 4).
+Finding 3 (RQ3, post hoc): adaptation beats prompting, not the rules. Same model, data, pipeline: QLoRA Jais 2 (S7) beat 6-shot Jais 2 (S4) on new writers by +0.112 [0.058, 0.172] (Holm p = 0.0004), mostly on out-of-scope requests (0.870 vs 0.475); test n.s. (Table 4).
 
 
-Finding 4: the extractor sets the ceiling. With gold intents STS is 0.786 (natural) and 0.669 (v3). Of 91 complete natural requests, 63 are right; 17 fail on wording alone (e.g. «محتاج», "I need", left in the text; Table 9), 7 on the instant, 4 are re-asked. Label ambiguity explains little (35 of 51 oracle failures are on items both annotators agreed on). Post hoc, four rule fixes raised every system on unseen v3 by 0.047-0.051 (Table 12); a word tagger learned from 61 human reminders raised its oracle by +0.038 [0.013, 0.067] (exploratory, Table 13).
+Finding 4: the extractor sets the ceiling. With gold intents STS is 0.786 (natural) and 0.669 (v3). Of 91 complete natural requests, 63 are right; 17 fail on wording alone (e.g. «محتاج», "I need", left in the text; Table 9), 7 on the instant, 4 are re-asked. Label ambiguity explains little (35 of 51 oracle failures are on items both annotators agreed on). Post hoc, rule fixes raised every v3 system (Table 12) and a word tagger learned from 61 human reminders raised the oracle by +0.038 [0.013, 0.067] (Table 13).
 
 
 ## 5. Conclusion
 
 
-RQ1: no; with mostly AI-drafted data TF-IDF lost to the rules (0.206 STS). RQ2: yes; in-domain human data closed the gap (authorship not isolated). RQ3: QLoRA beat few-shot Jais 2 (+0.112), not the rules. The extractor limits every system; learning it is next.
+Contribution: a new Egyptian Arabic benchmark for deciding when an assistant should act, ask or decline, and evidence that training data matter more than model class. RQ1 no, RQ2 yes (authorship not isolated), RQ3 yes against few-shot Jais 2 but not against the rules. For developers: start from rules, collect a few hundred real messages, fine-tune rather than prompt an LLM, and fix the extractor first: it limits every system.
 
 
 ## References
@@ -193,6 +193,9 @@ Table 4. Safe Task Success of the extension systems on the three locked sets, wi
 | S9 from that S8 | fp16 | – | – | 0.657 |
 
 Systems S4-S7. They replace only the intent recognizer; the extractor and policy are shared. S4 prompts an LLM for the intent with 6 examples (Jais 2 8B [5, 11], Jais-3-7B, Jais-3-3.7B [12], Nile-Chat 4B [13], Qwen3 8B [14]). S5 is logistic regression on frozen multilingual-e5-small embeddings. S6 is fine-tuned MARBERTv2 [2] (five seeds, recipe after [10]). S7 is Jais 2 with QLoRA [3] (three seeds). No LLM recognizer beat the rules significantly on any set (Tables 4, 8).
+
+
+S8 and S9 (pre-registered). Letting the deterministic policy check Jais-3-7B's tool calls (S9) beat end-to-end tool calling (S8) on the natural set by +0.102 STS (Holm p = 0.001), mostly as a fallback: in 56 of the 73 item gains over three seeds S8 made no valid call and S1's intent answered.
 
 
 Precision. Kaggle's T4 GPUs have no bf16, so the models ran in different formats: Jais 2 overflowed in fp16 and ran 4-bit, Jais-3-7B and Qwen3 ran in fp16, the smaller models in fp32. Differences between these models may therefore partly reflect precision. Jais-3-7B was released after the freeze but before the test was opened; Jais 2 stayed the pre-registered LLM. In its primary setting it declined 34 in-scope test requests; with the exemplars listed in the user message (a secondary analysis declared before the test was opened) it scored 0.733. As S8 it made no valid call on 11, 12 and 16 of the 120 test items.
