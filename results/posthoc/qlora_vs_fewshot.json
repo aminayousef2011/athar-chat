@@ -1,5 +1,5 @@
 {
-  "note": "post hoc, exploratory: the proposal's primary hypothesis (adapted vs few-shot Jais 2); Holm over the two sets",
+  "note": "post hoc, exploratory: the proposal's primary hypothesis (adapted vs few-shot Jais 2); Holm over the 2 sets",
   "config": {
     "seed": 20261007,
     "level": 0.95,

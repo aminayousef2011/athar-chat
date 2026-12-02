@@ -24,6 +24,9 @@ FILES = [
     "data/draft/athar_draft.jsonl", "data/draft/manifest.json",
     "data/athar.jsonl", "data/splits/manifest.json",  # real data, once it exists
     "data/natural/natural.jsonl", "data/natural/manifest.json",  # natural-phrasing set, once locked
+    # v3 set (post hoc RQ3, scripts/v3_jais2_notebooks.py): private texts, only where they exist;
+    # a kit holding them must be uploaded as a PRIVATE Kaggle dataset
+    "data/v3/manifest.json", "data/raw/private/v3/v3.jsonl",
     "docs/evaluation_protocol.md", "docs/task_contract.md",
 ]
 
@@ -49,6 +52,8 @@ def main() -> int:
     wheel = next(KIT.glob("*.whl")).name
     print(f"wrote {archive.relative_to(ROOT)} ({archive.stat().st_size / 1024:.0f} KB): {wheel}, "
           + ", ".join(copied))
+    if "data/raw/private/v3/v3.jsonl" in copied:
+        print("WARNING: this kit holds the private v3 texts: upload it as a PRIVATE Kaggle dataset only")
     return 0
 
 

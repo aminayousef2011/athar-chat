@@ -11,6 +11,9 @@ seed), Holm over the two sets. Exploratory, and labelled so in the report.
 
     uv run python scripts/posthoc_qlora_vs_fewshot.py   # -> results/posthoc/qlora_vs_fewshot.json
 
+A third set, v3 (17 further writers), is added when its two Kaggle runs are stored under
+results/v3/kaggle/ (scripts/v3_jais2_notebooks.py); Holm is then over the three sets.
+
 Both systems ran in the same numeric format (4-bit nf4 weights, fp32 compute) with the same core
 v1 extractor and policy, so a difference comes from the adaptation only. S7 is the per-item mean
 over its three seeds.
@@ -33,6 +36,8 @@ from athar.eval.stats import holm, paired_permutation_test  # noqa: E402
 
 ROOT = base.ROOT
 OUT = ROOT / "results/posthoc/qlora_vs_fewshot.json"
+V3_S4 = "results/v3/kaggle/3-s4-jais2/s4_results/jais2-8b.json"
+V3_S7 = [f"results/v3/kaggle/5-s7/s4_results/s7_jais2_qlora_s{i}_test.json" for i in range(3)]
 
 
 def compare(fewshot: dict[str, dict[str, Any]], qlora: dict[str, dict[str, Any]],
@@ -74,9 +79,12 @@ def main() -> int:
             base.seed_mean([f"results/natural/kaggle/5-s7/s4_results/s7_jais2_qlora_s{i}_test.json" for i in range(3)],
                            [f"S7-jais2-qlora-s{i}-prior" for i in range(3)])),
     }
+    if all((ROOT / f).exists() for f in (V3_S4, *V3_S7)):   # post hoc runs on v3 (optional)
+        sets["v3"] = (base.items_of(V3_S4, "S4-jais2-8b-6shot-prior"),
+                      base.seed_mean(V3_S7, [f"S7-jais2-qlora-s{i}-prior" for i in range(3)]))
     result: dict[str, Any] = {
         "note": "post hoc, exploratory: the proposal's primary hypothesis (adapted vs few-shot Jais 2); "
-                "Holm over the two sets",
+                f"Holm over the {len(sets)} sets",
         "config": {k: cfg[k] for k in ("seed", "level", "resamples", "permutations")}}
     for name, (fs, ql) in sets.items():
         if name == "natural":  # the 238 confirmatory items, as everywhere else

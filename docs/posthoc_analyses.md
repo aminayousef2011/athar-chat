@@ -138,3 +138,15 @@ beats the rules significantly (previous section).
 **Consequence for the report.** Added as RQ3 (exploratory, the proposal's question) and Finding 3 (the extractor finding became Finding 4);
 report section 3.4 now lists every change from the proposal (scope, data source, research
 question, dropped analyses). Post hoc and chosen after the results were known; labelled so.
+
+## 2026-12-02 (declared before the run): RQ3 on v3
+
+Declared before any Jais 2 system has scored v3. Question: does the QLoRA gain over few-shot Jais 2
+seen on the natural set hold on v3's 17 further writers? Systems unchanged: S4 Jais 2 8B 6-shot prior
+(natural-set run 3 settings, same GATE_TAU) and the frozen S7 adapters (SHA-256 checked, run 5
+settings); only the evaluation manifest changes (`scripts/v3_jais2_notebooks.py`). Analysis: the
+existing `scripts/posthoc_qlora_vs_fewshot.py`, S7 (mean of three seeds) minus S4, family-level
+paired permutation test and bootstrap CI with configs/eval.yaml's seed, Holm over the three sets.
+Both systems use core v1.0 on all three sets (as in the notebook), so v3 absolute scores differ
+from Table 3's core v1.1 numbers; the paired difference is the quantity of interest. The result is
+reported whatever its direction, labelled exploratory.
