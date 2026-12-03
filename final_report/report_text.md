@@ -7,7 +7,7 @@ Amina Yousef
 ## Abstract
 
 
-Asked in Egyptian Arabic for a reminder or alarm, an assistant must execute (ACT), ask for missing details (CLARIFY) or decline (ABSTAIN). We built a 458-request benchmark and compared intent recognizers in one shared pipeline by Safe Task Success (STS: right decision and arguments). On 238 messages from 17 new writers, keyword rules beat TF-IDF classifiers trained on mostly AI-drafted data (STS 0.718 vs 0.513, Holm p = 0.0003), and QLoRA fine-tuning beat few-shot prompting of Jais 2 (post hoc: +0.112, Holm p = 0.0004). In a pre-registered test on 236 messages from 17 further writers, adding in-domain human messages raised TF-IDF and MARBERTv2 by about 0.09 STS (Holm p ≤ 0.002), to the rules' level (in-distribution data, not authorship: they share v3's scenarios). With gold intents STS is only 0.786: the hand-written extractor limits every system.
+Asked in Egyptian Arabic for a reminder or alarm, an assistant must execute (ACT), ask for missing details (CLARIFY) or decline (ABSTAIN). We built a 458-request benchmark and compared intent recognizers in one shared pipeline by Safe Task Success (STS: right decision and arguments). On 238 messages from 17 new writers, keyword rules beat TF-IDF classifiers trained on mostly AI-drafted data (STS 0.718 vs 0.513, Holm p = 0.0003), and QLoRA fine-tuning beat few-shot prompting of Jais 2 (post hoc; +0.112 and +0.137 on the two new-writer sets, Holm p ≤ 0.0004). In a pre-registered test on 236 messages from 17 further writers, adding in-domain human messages raised TF-IDF and MARBERTv2 by about 0.09 STS (Holm p ≤ 0.002), to the rules' level (in-distribution data; authorship not isolated). With gold intents STS is only 0.786: the hand-written extractor limits every system.
 
 
 ## 1. Motivation and objectives
@@ -22,7 +22,7 @@ Research questions. (RQ1) With the extractor and policy shared, does supervised 
 ## 2. Deliverables
 
 
-• Repository: https://github.com/aminayousef2011/athar-chat (branch report-tier1), commit 4a098d20180627d5a84c1a06f522cc95a57f56f6; this PDF is built from it.
+• Repository: https://github.com/aminayousef2011/athar-chat (branch report-tier1), commit dc05cf52703f9af01a4fe442edbb49957fdbdb57; this PDF is built from it.
 
 
 • Data: benchmark (458) data/athar.jsonl, splits data/splits/manifest.json, natural set (247) data/natural/natural.jsonl, v3 data/v3/manifest.json (texts private); data card and guides in docs/; data licence CC BY 4.0 (data/LICENSE).
@@ -85,7 +85,7 @@ Metrics. Besides STS: intent/route macro-F1 and the safety measures defined unde
 ## 4.2 Results
 
 
-Finding 1: rules beat drafted-data classifiers. On new writers (Table 2) rules lead TF-IDF by +0.206 [0.129, 0.287] STS (Holm p = 0.0003; 13 of 17 writers). The adjudication does not drive it: on the second annotator's own labels the lead is +0.186 [0.112, 0.263] (Table 7). The author's test agrees (Holm p ≤ 0.005) but alone is inconclusive (Holm p 0.055-0.526 clustering by sentence frame, Table 6). TF-IDF's extra test failures are all intent errors (Tables 10, 11). Safety: of S1's 94 natural calls, 19 were harmful (wrong tool, time, or unwanted), 17 were misworded.
+Finding 1: rules beat drafted-data classifiers. On new writers (Table 2) rules lead TF-IDF by +0.206 [0.129, 0.287] STS (Holm p = 0.0003; 13 of 17 writers). The adjudication does not drive it: on the second annotator's own labels the lead is +0.186 [0.112, 0.263] (Table 7). The author's test agrees (Holm p ≤ 0.005) but alone is inconclusive (Holm p 0.055-0.526 clustering by sentence frame, Table 6). TF-IDF's extra test failures are all intent errors (Tables 10, 11). Safety: of S1's 94 natural calls, 19 were harmful (wrong tool, time, or unwanted) and 17 misworded.
 
 
 Table 2. Main results. Unsafe: wrong calls per item (all) or per call (ACT); Unn. clar.: asked though complete.
@@ -114,7 +114,7 @@ Table 3. Registered v3 test (236 items, 17 further writers). Human data: natural
 Finding 2: in-domain human data close the gap. On v3, adding human messages raised S3 by +0.089 [0.037, 0.150] (Holm p = 0.002) and MARBERTv2 by +0.088 [0.049, 0.134] (Holm p = 0.0002), mostly on out-of-scope requests. Not just size: 215 human messages alone beat 338 drafted and author items (+0.089, descriptive). Retrained, S3 equals the rules and MARBERTv2 exceeds them (+0.048 [0.013, 0.091], estimate only). Limitation: only the human data share v3's scenario cards, so it shows in-domain data help, not authorship.
 
 
-Finding 3 (RQ3, post hoc): adaptation beats prompting, not the rules. With the same model, data and pipeline, QLoRA Jais 2 (S7) beat 6-shot Jais 2 (S4) on new writers by +0.112 [0.058, 0.172] (Holm p = 0.0004), mostly on out-of-scope requests (0.870 vs 0.475); test n.s. (Table 4).
+Finding 3 (RQ3, post hoc): adaptation beats prompting, not the rules. With model, data and pipeline fixed, QLoRA Jais 2 (S7) beat 6-shot Jais 2 (S4) on both new-writer sets (natural +0.112 [0.058, 0.172], v3 +0.137 [0.072, 0.212]; Holm p ≤ 0.0004), mostly on out-of-scope items (declined 0.870 vs 0.475; 0.853 vs 0.300); test n.s. It ties the rules (v3 +0.040, n.s.).
 
 
 Finding 4: the extractor sets the ceiling. With gold intents STS is 0.786 (natural) and 0.669 (v3). Of 91 complete natural requests, 63 are right; 17 fail on wording alone (e.g. «محتاج», "I need", left in the text; Table 9), 7 on the instant, 4 are re-asked. Label ambiguity explains little (35 of 51 oracle failures are on items both annotators agreed on). Post hoc, rule fixes raised every v3 system (Table 12) and a word tagger learned from 61 human reminders raised the oracle by +0.038 [0.013, 0.067] (Table 13).
@@ -123,7 +123,7 @@ Finding 4: the extractor sets the ceiling. With gold intents STS is 0.786 (natur
 ## 5. Conclusion
 
 
-Contribution: a new Egyptian Arabic benchmark for deciding when an assistant should act, ask or decline, and evidence that training data matter more than model class. RQ1 no, RQ2 yes (authorship not isolated), RQ3 yes against few-shot Jais 2 but not against the rules. For developers: start from rules, collect a few hundred real messages, fine-tune rather than prompt an LLM, and fix the extractor first: it limits every system.
+Contribution: a new Egyptian Arabic benchmark for deciding when an assistant should act, ask or decline, and evidence that training data matter more than model class. RQ1 no, RQ2 yes (authorship not isolated), RQ3 yes against prompting (both new-writer sets), not the rules. For developers: start from rules, collect a few hundred real messages, fine-tune rather than prompt an LLM, and fix the extractor first: it limits every system.
 
 
 ## References
@@ -174,18 +174,18 @@ Contribution: a new Egyptian Arabic benchmark for deciding when an assistant sho
 ## Appendix A. Additional results
 
 
-Table 4. Safe Task Success of the extension systems on the three locked sets, with the numeric format each GPU model ran in, or CPU (S4: primary setting, 6 examples with prior calibration; S5/S6 fitted after both evaluations, exploratory; the registered v3 S6 runs of Table 3 were trained on a Kaggle T4). ¹S9 uses core v1.1, whose fix was drawn from the test errors. v3: core v1.1; the GPU rows were frozen before labelling (amendments A5, A7), descriptive.
+Table 4. Safe Task Success of the extension systems on the three locked sets, with the numeric format each GPU model ran in, or CPU (S4: primary setting, 6 examples with prior calibration; S5/S6 fitted after both evaluations, exploratory; the registered v3 S6 runs of Table 3 were trained on a Kaggle T4). ¹S9 uses core v1.1, whose fix was drawn from the test errors. v3: core v1.1; the GPU rows were frozen before labelling (amendments A5, A7), descriptive. ²Core v1.0, as on the natural set: S4/S7 Jais 2 run on v3 after its results were known (declared 2026-12-02 before running; post hoc), S1 rescored to match.
 
 | System | Format | Locked test (120) | Natural (238) | v3 (236) |
-| S1 keyword rules (reference) | CPU | 0.767 | 0.718 | 0.589 |
-| S4 Jais 2 8B (6-shot) | nf4-fp32 | 0.758 | 0.618 | – |
+| S1 keyword rules (reference) | CPU | 0.767 | 0.718 | 0.589 (0.585²) |
+| S4 Jais 2 8B (6-shot) | nf4-fp32 | 0.758 | 0.618 | 0.487² |
 | S4 Jais-3-7B (6-shot) | fp16 | 0.550 | 0.664 | – |
 | S4 Jais-3-3.7B (6-shot) | fp32 | 0.742 | 0.744 | – |
 | S4 Nile-Chat 4B (6-shot) | fp32 | 0.742 | 0.664 | – |
 | S4 Qwen3 8B (6-shot) | fp16 | 0.700 | 0.718 | – |
 | S5 multilingual-e5-small + LR | CPU | 0.683 | 0.483 | – |
 | S6 MARBERTv2 fine-tuned (5 seeds) | CPU | 0.775 ± 0.019 | 0.614 ± 0.021 | – |
-| S7 Jais 2 + QLoRA (3 seeds) | nf4-fp32 | 0.786 (0.758 / 0.800 / 0.800) | 0.730 (0.697 / 0.739 / 0.752) | – |
+| S7 Jais 2 + QLoRA (3 seeds) | nf4-fp32 | 0.786 (0.758 / 0.800 / 0.800) | 0.730 (0.697 / 0.739 / 0.752) | 0.624² (0.627 / 0.610 / 0.636) |
 | S8 Jais-3-7B tool calling (3 seeds) | fp16 | 0.725 (0.758 / 0.725 / 0.692) | 0.599 | – |
 | S9 S8 + deterministic policy (3 seeds) | fp16 | not run¹ | 0.702 | – |
 | S4 Jais-3-7B 6-shot inline, normalized / raw text | fp16 | – | – | 0.581 / 0.597 |
