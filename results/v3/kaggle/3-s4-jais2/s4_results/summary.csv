@@ -1,0 +1,10 @@
+system,STS,STS_low,STS_high,intent_F1,unsafe,invalid,ECE,STS_PM,F1_PM,precision,gate_tau,STS_gated,unsafe_gated,asks_confirm
+S4-jais2-8b-0shot-raw,0.475,0.4,0.548,0.642,0.246,0,0.147,0.452,0.648,nf4-fp32,,,,
+S4-jais2-8b-0shot-calibrated,0.453,0.377,0.527,0.589,0.25,0,0.144,0.424,0.578,nf4-fp32,,,,
+S4-jais2-8b-0shot-prior,0.508,0.433,0.584,0.733,0.237,0,0.115,0.475,0.708,nf4-fp32,,,,
+S4-jais2-8b-0shot-generate,0.475,0.4,0.548,0.642,0.246,0,0.147,0.452,0.648,nf4-fp32,,,,
+S4-jais2-8b-6shot-raw,0.5,0.429,0.571,0.72,0.233,0,0.097,0.463,0.693,nf4-fp32,,,,
+S4-jais2-8b-6shot-calibrated,0.411,0.341,0.482,0.575,0.288,0,0.194,0.373,0.541,nf4-fp32,,,,
+S4-jais2-8b-6shot-prior,0.487,0.416,0.559,0.676,0.22,0,0.1,0.452,0.651,nf4-fp32,0.7,0.458,0.165,0.085
+S4-jais2-8b-6shot-generate,0.492,0.42,0.562,0.703,0.233,1,0.097,0.452,0.672,nf4-fp32,,,,
+S4-jais2-8b-6shot-inline-prior,0.53,0.453,0.607,0.78,0.22,0,0.135,0.514,0.793,nf4-fp32,,,,

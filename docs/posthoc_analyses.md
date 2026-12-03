@@ -150,3 +150,22 @@ paired permutation test and bootstrap CI with configs/eval.yaml's seed, Holm ove
 Both systems use core v1.0 on all three sets (as in the notebook), so v3 absolute scores differ
 from Table 3's core v1.1 numbers; the paired difference is the quantity of interest. The result is
 reported whatever its direction, labelled exploratory.
+
+### 2026-12-03: result (RQ3 on v3, as declared above)
+
+Runs: `results/v3/kaggle/3-s4-jais2/` (S4 Jais 2, nf4-fp32, 335 min) and `results/v3/kaggle/5-s7/`
+(frozen S7 adapters, SHA-256 checked). Checks before analysis: both runs record the v3 evaluation
+manifest; ids equal v3's 236; no output file contains a v3 message; the S7 run re-scored the dev
+split with the frozen weights and matched the October run on every item (9 systems x 40 items);
+environment differs only in the CUDA build (cu130 vs cu128) and peft (0.21.2 vs 0.20.0).
+
+**Result.** v3 (236, 67 families): S7 0.624 vs S4 0.487, +0.137 [0.072, 0.212], Holm p 0.0003 (Holm
+over the three sets; natural stays 0.0004, test 0.22). Out-of-scope requests declined: 0.853 vs 0.300
+(n = 50); ACT 0.621 vs 0.591, CLARIFY 0.510 vs 0.490. The natural-set finding replicates.
+
+**Added after seeing the result (descriptive, unadjusted).** To check "not the rules" on v3, S1 was
+scored on v3 with the same core v1.0 (the method reproduces the stored natural-set S1 on all 238
+items): S1 0.585; S7 − S1 +0.040 [−0.012, 0.095], p 0.16; S4 − S1 −0.097 [−0.187, −0.012], p 0.052.
+
+**Consequence for the report.** Finding 3, the abstract, the conclusion and Table 4 (v3 cells marked
+core v1.0) report both sets.

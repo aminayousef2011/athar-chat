@@ -1,0 +1,2 @@
+model,n,STS_inline,STS_turns,difference,diff_low,diff_high,p_value,mcnemar_only_inline,mcnemar_only_turns,mcnemar_p,family,precision,p_holm_this_run
+jais2-8b,236,0.5297,0.4873,0.0424,-0.004,0.0963,0.1512,14,4,0.0309,confirmatory,nf4-fp32,0.1512

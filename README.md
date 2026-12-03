@@ -43,7 +43,9 @@ recognizer beats the rules significantly on either set: on new writers Jais-3-3.
 The proposal's own question, post hoc ([scripts/posthoc_qlora_vs_fewshot.py](scripts/posthoc_qlora_vs_fewshot.py)):
 with the same base model and format, QLoRA Jais 2 beats 6-shot Jais 2 on new writers by +0.112
 [0.058, 0.172] (Holm p = 0.0004), almost all on out-of-scope requests; on the locked test the gain
-is +0.028 (Holm p = 0.22).
+is +0.028 (Holm p = 0.22). Run on v3 as declared beforehand (2026-12-03), it holds on the second
+new-writer set: +0.137 [0.072, 0.212] (Holm p = 0.0003, over three sets), again by declining
+out-of-scope requests (0.853 vs 0.300); fine-tuned Jais 2 still ties the rules there (+0.040, n.s.).
 
 On 236 messages from 17 further writers (protocol v3, registered before any v3 system existed),
 adding the natural-set human messages to training raised S3 by +0.089 (Holm p = 0.002) and

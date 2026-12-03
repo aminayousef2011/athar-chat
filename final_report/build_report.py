@@ -709,6 +709,23 @@ def build(commit: str, branch: str) -> Report:
             and all(abs(v["S7 QLoRA"] - v["S4 few-shot"]) < 0.05
                     for k, v in qv_n["by_gold_route"].items() if k != "ABSTAIN"),
             "QLoRA beats few-shot Jais 2 on new writers (not on the test), almost all on out-of-scope requests")
+    # the same comparison on v3 (declared in docs/posthoc_analyses.md on 2026-12-02, before the runs)
+    qv_v = QVF["v3"]
+    qv_vd, qv_vr = qv_v["S7 minus S4"], qv_v["by_gold_route"]["ABSTAIN"]
+    qv_rules = QVF["v3_vs_rules"]
+    v3_s4_file = "results/v3/kaggle/3-s4-jais2/s4_results/jais2-8b.json"
+    v3_s7_files = [f"results/v3/kaggle/5-s7/s4_results/s7_jais2_qlora_s{i}_test.json" for i in range(3)]
+    v3_s7 = [load(f)["systems"][f"S7-jais2-qlora-s{i}-prior"]["metrics"]["safe_task_success"]
+             for i, f in enumerate(v3_s7_files)]
+    v3_s4 = load(v3_s4_file)["systems"]["S4-jais2-8b-6shot-prior"]["metrics"]["safe_task_success"]
+    require(qv_v["n"] == v3_n and abs(qv_v["S4 Jais 2 8B few-shot"]["sts"] - v3_s4) < 5e-4
+            and abs(qv_v["S7 Jais 2 + QLoRA (3 seeds)"]["sts"] - st.mean(v3_s7)) < 5e-3
+            and precision(v3_s4_file) == precision(v3_s7_files[0]) == precision(
+                "results/natural/kaggle/3-s4-jais2/s4_results/jais2-8b.json"),
+            "v3 QLoRA vs few-shot: same items, scores as Table 4, same numeric format as the natural runs")
+    require(qv_vd["ci"]["low"] > 0 and qv_vd["p_holm"] < 0.05 and qv_vr["S7 QLoRA"] - qv_vr["S4 few-shot"] > 0.3
+            and qv_rules["S7 minus S1"]["ci"]["low"] < 0 < qv_rules["S7 minus S1"]["ci"]["high"],
+            "QLoRA beats few-shot Jais 2 on v3 too, mostly out of scope, and does not differ from the rules there")
     len_s1 = SENS["locked gold, lenient reminder text"]["systems"]["S1"]
     N1b = SENS["second annotator's labels (1 invalid dropped)"]["N1 S1 vs S2"]
     require(N1b["difference"] > 0 and N1b["ci"][0] > 0 and N1b["p_value"] < 0.05,
@@ -767,11 +784,12 @@ def build(commit: str, branch: str) -> Report:
         f"On {n_conf} messages from {n_writers} new writers, keyword rules beat TF-IDF classifiers trained "
         f"on mostly AI-drafted data (STS {f3(n1['safe_task_success'])} vs {f3(n2['safe_task_success'])}, "
         f"Holm p = {tests['N1 S1 vs S2']['p_holm']:.4f}), and QLoRA fine-tuning beat few-shot prompting of "
-        f"Jais 2 (post hoc: {signed(qv_d['difference'])}, Holm p = {qv_d['p_holm']:.4f}). In a pre-registered "
+        f"Jais 2 (post hoc; {signed(qv_d['difference'])} and {signed(qv_vd['difference'])} on the two new-writer "
+        f"sets, Holm p ≤ {max(qv_d['p_holm'], qv_vd['p_holm']):.4f}). In a pre-registered "
         f"test on {v3_n} messages from {len(V3['writers'])} further writers, adding in-domain human messages "
         f"raised TF-IDF and MARBERTv2 by about {v3a['difference']:.2f} STS (Holm p ≤ "
         f"{max(v3a['p_holm'], v3b['p_holm']):.3f}), to the rules' level (in-distribution "
-        "data, not authorship: they share v3's scenarios). With gold intents STS is only "
+        "data; authorship not isolated). With gold intents STS is only "
         f"{f3(no['safe_task_success'])}: the hand-written extractor limits every system.")
 
     # 1 ------------------------------------------------------------------------------------------
@@ -965,7 +983,7 @@ def build(commit: str, branch: str) -> Report:
         "inconclusive (Holm p 0.055-0.526 clustering by sentence frame, Table 6). "
         "TF-IDF's extra test failures are all intent errors (Tables 10, 11). "
         f"**Safety:** of S1's {exec_n} natural calls, {harm_n} were harmful (wrong tool, time, or "
-        f"unwanted), {lenient_items} were misworded.")
+        f"unwanted) and {lenient_items} misworded.")
     # Tables 2 (locked test) and natural set share one table: same columns, one caption and header
     def main_row(name: str, m: dict, c: dict) -> list[str]:
         r = m["success_by_gold_route"]
@@ -1023,11 +1041,13 @@ def build(commit: str, branch: str) -> Report:
         "**Limitation:** only the human data share v3's scenario cards, so it shows "
         "in-domain data help, not authorship.")
     R.para(
-        "**Finding 3 (RQ3, post hoc): adaptation beats prompting, not the rules.** With the same model, "
-        "data and pipeline, QLoRA Jais 2 (S7) beat 6-shot Jais 2 (S4) on new "
-        f"writers by {signed(qv_d['difference'])} {ci(qv_d['ci'])} (Holm p = {qv_d['p_holm']:.4f}), mostly "
-        f"on out-of-scope requests ({qv_r['S7 QLoRA']:.3f} vs {qv_r['S4 few-shot']:.3f}); test "
-        "n.s. (Table 4).")
+        "**Finding 3 (RQ3, post hoc): adaptation beats prompting, not the rules.** With model, "
+        "data and pipeline fixed, QLoRA Jais 2 (S7) beat 6-shot Jais 2 (S4) on both new-writer sets "
+        f"(natural {signed(qv_d['difference'])} {ci(qv_d['ci'])}, v3 {signed(qv_vd['difference'])} "
+        f"{ci(qv_vd['ci'])}; Holm p ≤ {max(qv_d['p_holm'], qv_vd['p_holm']):.4f}), mostly on out-of-scope "
+        f"items (declined {qv_r['S7 QLoRA']:.3f} vs {qv_r['S4 few-shot']:.3f}; {qv_vr['S7 QLoRA']:.3f} vs "
+        f"{qv_vr['S4 few-shot']:.3f}); test n.s. It ties the rules "
+        f"(v3 {signed(qv_rules['S7 minus S1']['difference'])}, n.s.).")
     require(all((1 - orc) / (1 - s1) > 0.5 for orc, s1 in (
         (o["safe_task_success"], t1["safe_task_success"]),
         (no["safe_task_success"], n1["safe_task_success"]),
@@ -1065,7 +1085,7 @@ def build(commit: str, branch: str) -> Report:
     R.para(
         "**Contribution:** a new Egyptian Arabic benchmark for deciding when an assistant should act, "
         "ask or decline, and evidence that training data matter more than model class. RQ1 no, RQ2 yes "
-        "(authorship not isolated), RQ3 yes against few-shot Jais 2 but not against the rules. "
+        "(authorship not isolated), RQ3 yes against prompting (both new-writer sets), not the rules. "
         "**For developers:** start from rules, collect a few hundred real messages, fine-tune rather "
         "than prompt an LLM, and fix the extractor first: it limits every system.")
 
@@ -1129,7 +1149,10 @@ def build(commit: str, branch: str) -> Report:
         ["S9 S8 + deterministic policy (3 seeds)", precision(s8_file), "not run¹", f"{s9m['sts']:.3f}"],
     ]
     ext = [row + ["–"] for row in ext]
-    ext[0][-1] = f"{v3s['S1-v1.1']['sts']:.3f}"
+    ext[0][-1] = f"{v3s['S1-v1.1']['sts']:.3f} ({qv_rules['S1 keyword rules']['sts']:.3f}²)"
+    ext[1][-1] = f"{v3_s4:.3f}²"
+    ext[8][-1] = f"{st.mean(v3_s7):.3f}² (" + " / ".join(f3(x) for x in v3_s7) + ")"
+    require(ext[1][0].startswith("S4 Jais 2") and ext[8][0].startswith("S7 "), "Table 4 v3 cells on the right rows")
     gs = V3G["summary"]
     v3_prec = load("models_v3/freeze_gpu.json")["precision"]
     ext += [["S4 Jais-3-7B 6-shot inline, normalized / raw text", v3_prec, "–", "–",
@@ -1141,7 +1164,9 @@ def build(commit: str, branch: str) -> Report:
             "each GPU model ran in, or CPU (S4: primary setting, 6 examples with prior calibration; S5/S6 fitted after "
             "both evaluations, exploratory; the registered v3 S6 runs of Table 3 were trained on a Kaggle T4). "
             "¹S9 uses core v1.1, whose fix was drawn from the test errors. "
-            "v3: core v1.1; the GPU rows were frozen before labelling (amendments A5, A7), descriptive.",
+            "v3: core v1.1; the GPU rows were frozen before labelling (amendments A5, A7), descriptive. "
+            "²Core v1.0, as on the natural set: S4/S7 Jais 2 run on v3 after its results were known "
+            "(declared 2026-12-02 before running; post hoc), S1 rescored to match.",
             ["System", "Format", "Locked test (120)", "Natural (238)", f"v3 ({v3_n})"], ext,
             widths=[5.0, 1.7, 3.4, 3.4, 2.5])
     j3 = load("results/s4/7a-jais3/s4_results/jais3-7b.json")["systems"]

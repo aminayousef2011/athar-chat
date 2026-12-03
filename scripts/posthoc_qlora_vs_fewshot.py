@@ -12,7 +12,10 @@ seed), Holm over the two sets. Exploratory, and labelled so in the report.
     uv run python scripts/posthoc_qlora_vs_fewshot.py   # -> results/posthoc/qlora_vs_fewshot.json
 
 A third set, v3 (17 further writers), is added when its two Kaggle runs are stored under
-results/v3/kaggle/ (scripts/v3_jais2_notebooks.py); Holm is then over the three sets.
+results/v3/kaggle/ (scripts/v3_jais2_notebooks.py); Holm is then over the three sets. With v3,
+a descriptive reference is added (not in the declared plan, so unadjusted): S7 and S4 minus the
+keyword rules S1 on v3, S1 scored here with the same core v1.0 as the notebooks (its v3 texts are
+private, so this part runs only where data/raw/private/v3/v3.jsonl exists; the stored JSON keeps it).
 
 Both systems ran in the same numeric format (4-bit nf4 weights, fp32 compute) with the same core
 v1 extractor and policy, so a difference comes from the adaptation only. S7 is the per-item mean
@@ -66,6 +69,27 @@ def compare(fewshot: dict[str, dict[str, Any]], qlora: dict[str, dict[str, Any]]
             "S7 minus S4": t.as_dict()}
 
 
+def rules_reference_v3(fewshot: dict[str, dict[str, Any]], qlora: dict[str, dict[str, Any]],
+                       cfg: dict[str, Any]) -> dict[str, Any]:
+    """S1 (keyword rules, core v1.0, as the natural set's stored S1) on v3, and S7 / S4 minus S1."""
+    from athar.data.split import load_split
+    from athar.eval import harness as H
+    from athar.intent.rules import KeywordIntent
+
+    items = load_split(ROOT / "data/v3/manifest.json", "test", unlock_test=True)
+    rep = H.evaluate({"S1": KeywordIntent()}, items, {**cfg, "oracle": False, "comparisons": []})
+    s1 = {x["id"]: x for x in rep["systems"]["S1"]["items"]}
+    out: dict[str, Any] = {"note": "descriptive, not in the declared plan: unadjusted p; core v1.0 for all three",
+                           "S1 keyword rules": {"sts": float(np.mean([float(x["success"]) for x in s1.values()]))}}
+    for name, other in (("S7 minus S1", qlora), ("S4 minus S1", fewshot)):
+        ids = sorted(set(other) & set(s1))
+        t = paired_permutation_test([float(other[k]["success"]) for k in ids], [float(s1[k]["success"]) for k in ids],
+                                    [s1[k]["family_id"] for k in ids], permutations=cfg["permutations"],
+                                    resamples=cfg["resamples"], level=cfg["level"], seed=cfg["seed"])
+        out[name] = {"n": len(ids), **t.as_dict()}
+    return out
+
+
 def main() -> int:
     cfg = yaml.safe_load((ROOT / "configs/eval.yaml").read_text(encoding="utf-8"))
     ref_n = {x["id"] for x in base.load("results/natural/evaluation.json")["systems"]["S1"]["items"]}
@@ -92,6 +116,10 @@ def main() -> int:
         result[name] = compare(fs, ql, cfg)
     for key, p in holm({k: result[k]["S7 minus S4"]["p_value"] for k in sets}).items():
         result[key]["S7 minus S4"]["p_holm"] = p
+    if "v3" in sets and (ROOT / "data/raw/private/v3/v3.jsonl").exists():
+        result["v3_vs_rules"] = rules_reference_v3(*sets["v3"], cfg)
+    elif OUT.exists() and "v3_vs_rules" in (old := json.loads(OUT.read_text(encoding="utf-8"))):
+        result["v3_vs_rules"] = old["v3_vs_rules"]   # kept from the run where the texts were present
     OUT.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     for name in sets:
         r, d = result[name], result[name]["S7 minus S4"]
