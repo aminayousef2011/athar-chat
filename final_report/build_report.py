@@ -64,6 +64,7 @@ CA = load("results/posthoc/ceiling_ambiguity.json")  # post hoc: ceiling on agre
 LT = load("results/posthoc/learned_text.json")   # post hoc: learned reminder-text tagger (scripts/posthoc_learned_text.py)
 AGREE_V3 = load("results/v3/agreement.json")
 V3_MAN = load("data/v3/manifest.json")
+W4 = load("results/wave4/evaluation.json")       # post hoc, protocol v4: human data on scenarios in no evaluation set (scripts/wave4_analysis.py)
 # S7's natural-set score is the per-item mean over three seeds; the generated table holds it at full
 # precision (the per-seed values stored with the LLM results are rounded).
 S7_NAT = float(re.search(r"\| S7 Jais 2 \+ QLoRA \(3 seeds\) \| ([0-9.]+)",
@@ -632,6 +633,17 @@ def build(commit: str, branch: str) -> Report:
     frames = load("results/posthoc/frame_overlap_summary.json")
     require(frames["test_items"] == len(ITEMS["test"]) and frames["frame_seen_in_dev"] == 0,
             "sentence-frame overlap of the test with train and dev")
+    w4n, w4v = W4["primary"]["D+W minus D (natural)"], W4["primary"]["D+W minus D (v3)"]
+    w4s = W4["secondary"]["D+H minus D+W (v3)"]
+    w4_checks = [c["difference"] for s in W4["descriptive_checks"].values() for c in s.values()]
+    require(w4n["significant"] and w4v["significant"] and w4s["p_value"] > 0.05
+            and W4["wave4"]["messages"] == 529 and W4["wave4"]["people_by_contributors_account"] == 8
+            and W4["wave4"]["minimum_met"] and W4["check_refit_D_equals_frozen_v3_S3_drafted"]
+            and abs(W4["sets"]["v3"]["systems"]["D+H"]["sts"] - v3s["S3-human"]["sts"]) < 5e-4
+            and abs(W4["sets"]["v3"]["systems"]["D"]["sts"] - v3s["S3-drafted"]["sts"]) < 5e-4
+            and min(w4_checks) > 0.08
+            and all(load("results/wave4/agreement.json")[k]["kappa"] == 1.0 for k in ("intent", "route")),
+            "protocol v4: wave-4 human data on unseen scenarios help S3 on both sets, as much as in-domain data")
     n_human = 215  # the figure used in docs/report.md and the registered protocol v3
     require(abs(st.mean(f["contributor_training"] for f in HUM["folds"].values()) - n_human) < 1,
             "about 215 contributor messages per training fold")
@@ -788,8 +800,8 @@ def build(commit: str, branch: str) -> Report:
         f"sets, Holm p ≤ {max(qv_d['p_holm'], qv_vd['p_holm']):.4f}). In a pre-registered "
         f"test on {v3_n} messages from {len(V3['writers'])} further writers, adding in-domain human messages "
         f"raised TF-IDF and MARBERTv2 by about {v3a['difference']:.2f} STS (Holm p ≤ "
-        f"{max(v3a['p_holm'], v3b['p_holm']):.3f}), to the rules' level (in-distribution "
-        "data; authorship not isolated). With gold intents STS is only "
+        f"{max(v3a['p_holm'], v3b['p_holm']):.3f}), to the rules' level (post hoc: also on "
+        "unseen scenarios). With gold intents STS is only "
         f"{f3(no['safe_task_success'])}: the hand-written extractor limits every system.")
 
     # 1 ------------------------------------------------------------------------------------------
@@ -830,7 +842,7 @@ def build(commit: str, branch: str) -> Report:
                  "8ada29076edce065ac0c6ac38c8d8d0ad9075ac447d740a6e9724b443d16c9ab")
     require(all(h in jais3_doc for h in s7_hashes), "S7 release hashes equal those recorded at the freeze")
     R.link_para(f"**Code, models, outputs:** package `athar` ({n_tests} tests, `uv.lock`); frozen "
-                "classifiers (`models/`, `models_v2/`), predictions (`results/`), pinned models (Table 14), "
+                "classifiers (`models/`, `models_v2/`), predictions (`results/`), pinned models (Table 15), "
                 "demo (`app/`), technical report (`docs/report.md`); S7 adapters: release ",
                 (f"{REPO_URL}/releases/tag/s7-adapters", "s7-adapters"),
                 "; S6 weights not stored.",
@@ -1030,16 +1042,15 @@ def build(commit: str, branch: str) -> Report:
              v3row("S6 MARBERTv2", "+ human data", "S6-human (seed mean)")],
             widths=[3.4, 3.0, 4.1, 5.5], bold_rows={2, 4})
     R.para(
-        "**Finding 2: in-domain human data close the gap.** On v3, adding human "
+        "**Finding 2: human-written data close the gap.** On v3, adding human "
         f"messages raised S3 by {signed(v3a['difference'])} {ci(v3a['ci'])} (Holm p = "
         f"{v3a['p_holm']:.3f}) and MARBERTv2 by {signed(v3b['difference'])} {ci(v3b['ci'])} (Holm "
-        f"p = {v3b['p_holm']:.4f}), mostly on out-of-scope requests. Not just size: "
-        f"{n_human} human messages alone beat {n_fit} drafted and author items "
-        f"({signed(v3_ctrl['difference'])}, descriptive). Retrained, "
-        f"S3 equals the rules and MARBERTv2 "
-        f"exceeds them ({signed(v3_s6r['difference'])} {ci(v3_s6r['ci'])}, estimate only). "
-        "**Limitation:** only the human data share v3's scenario cards, so it shows "
-        "in-domain data help, not authorship.")
+        f"p = {v3b['p_holm']:.4f}), mostly out of scope; {n_human} human messages alone beat {n_fit} "
+        f"drafted ones ({signed(v3_ctrl['difference'])}). S3 then equals the rules; MARBERTv2 "
+        f"exceeds them ({signed(v3_s6r['difference'])} {ci(v3_s6r['ci'])}, estimate). "
+        "**Not shared scenarios** (post hoc, v4): 529 messages by 8 further writers on 77 unseen scenarios "
+        f"helped S3 as much ({signed(w4n['difference'])} natural, {signed(w4v['difference'])} v3, Holm p = "
+        f"{max(w4n['p_holm'], w4v['p_holm']):.3f}; writer identity self-reported).")
     R.para(
         "**Finding 3 (RQ3, post hoc): adaptation beats prompting, not the rules.** With model, "
         "data and pipeline fixed, QLoRA Jais 2 (S7) beat 6-shot Jais 2 (S4) on both new-writer sets "
@@ -1085,7 +1096,7 @@ def build(commit: str, branch: str) -> Report:
     R.para(
         "**Contribution:** a new Egyptian Arabic benchmark for deciding when an assistant should act, "
         "ask or decline, and evidence that training data matter more than model class. RQ1 no, RQ2 yes "
-        "(authorship not isolated), RQ3 yes against prompting (both new-writer sets), not the rules. "
+        "(authorship, not shared scenarios), RQ3 yes against prompting (both new-writer sets), not the rules. "
         "**For developers:** start from rules, collect a few hundred real messages, fine-tune rather "
         "than prompt an LLM, and fix the extractor first: it limits every system.")
 
@@ -1364,6 +1375,28 @@ def build(commit: str, branch: str) -> Report:
             "output filter changed no score.",
             ["Training → set", "Train msgs", "Text right", "Oracle STS", "Δ [95% CI]", "p", "Gained / lost"],
             ltrows, widths=[4.4, 1.3, 2.0, 2.4, 3.4, 1.1, 1.4])
+    w4rows = []
+    for key, label in (("D", "D: drafted + author"), ("D+W", "D+W: + wave 4"),
+                       ("D+W strictest: one series per habit group (W401, W402, W403, W407)",
+                        "D+W, one series per writing style"), ("D+H", "D+H: + natural set")):
+        row = [label, str(W4["pools"].get(key, "551-560"))]
+        for s in ("natural", "v3"):
+            r = W4["sets"][s]["systems"].get(key)
+            row.append(f"{f3(r['sts'])} {ci(r['ci'])}" if r else "n/a")
+        w4rows.append(row)
+    w4rows.append(["D+W minus D", "", f"{signed(w4n['difference'])} {ci(w4n['ci'])}",
+                   f"{signed(w4v['difference'])} {ci(w4v['ci'])}"])
+    w4rows.append(["D+H minus D+W", "", "n/a", f"{signed(w4s['difference'])} {ci(w4s['ci'])}"])
+    R.table("Post hoc, protocol v4 (`docs/protocol_v4_authorship.md`, declared before collection; "
+            "`scripts/wave4_analysis.py`): S3 with its frozen settings and core v1.1. Wave 4: 529 messages "
+            "on the 77 scenario cards that no split, the natural set or v3 uses, by 8 writers by their own "
+            f"account (writing habits separate {W4['wave4']['habit_groups']} groups); author-labelled, a second annotator "
+            "labelled a 20% sample (intent and route κ = 1.00). D is v3's S3-drafted and D+H its S3-human "
+            "(block cross-fitted). D+W minus D: family permutation test, Holm over the two sets, p = "
+            f"{w4n['p_holm']:.3f} each; D+H minus D+W p = {w4s['p_value']:.2f}. Declared checks leaving "
+            f"doubtful writers out of W: {signed(min(w4_checks))} to {signed(max(w4_checks))}.",
+            ["Training data", "Messages", "Natural set (238) STS", "v3 (236) STS"],
+            w4rows, widths=[5.0, 1.8, 4.3, 4.3])
 
     R.h1("Appendix C. Reproducing the results")
     R.para("All commands run from the repository root on a CPU; T2 stands for Table 2. The six "
@@ -1380,6 +1413,7 @@ def build(commit: str, branch: str) -> Report:
         "uv run python scripts/posthoc_analysis.py --out results/posthoc        # T6",
         "uv run python scripts/posthoc_llm_vs_rules.py               # T8",
         "uv run python scripts/posthoc_qlora_vs_fewshot.py           # 4.2, Finding 3",
+        "uv run python scripts/wave4_analysis.py   # T14 (needs the private wave-4 texts)",
         "uv run --with openpyxl python scripts/natural_sensitivity.py           # T7",
         "uv run --extra neural python scripts/posthoc_encoders_human.py encoders # T4",
         "uv run --extra neural python scripts/posthoc_encoders_human.py human   # T5",

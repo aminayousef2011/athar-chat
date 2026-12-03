@@ -1,0 +1,272 @@
+{
+ "protocol": "docs/protocol_v4_authorship.md",
+ "status": "collected and screened; not labelled",
+ "seed": 20261203,
+ "persons": {
+  "W401": {
+   "submission_codes": [
+    "A1",
+    "B1",
+    "C1",
+    "D1",
+    "DF12",
+    "ADF"
+   ],
+   "messages": 125
+  },
+  "W402": {
+   "submission_codes": [
+    "P09",
+    "P9",
+    "P8",
+    "C2"
+   ],
+   "messages": 94
+  },
+  "W403": {
+   "submission_codes": [
+    "H08"
+   ],
+   "messages": 139
+  },
+  "W404": {
+   "submission_codes": [
+    "NR44",
+    "NSA12",
+    "ADSF1",
+    "SDFG2"
+   ],
+   "messages": 78
+  },
+  "W405": {
+   "submission_codes": [
+    "N18"
+   ],
+   "messages": 22
+  },
+  "W406": {
+   "submission_codes": [
+    "B5"
+   ],
+   "messages": 23
+  },
+  "W407": {
+   "submission_codes": [
+    "P07"
+   ],
+   "messages": 24
+  },
+  "W408": {
+   "submission_codes": [
+    "PSP12"
+   ],
+   "messages": 24
+  }
+ },
+ "persons_basis": "the contributors' own account (protocol log 2026-12-03)",
+ "habit_groups": {
+  "series 1": [
+   "W401"
+  ],
+  "series 2 with N18 and B5": [
+   "W402",
+   "W405",
+   "W406"
+  ],
+  "H08": [
+   "W403"
+  ],
+  "series 4": [
+   "W404"
+  ],
+  "P07 with PsP12": [
+   "W407",
+   "W408"
+  ]
+ },
+ "sources": [
+  {
+   "file": "block1_kept.csv",
+   "codes": [
+    "A1",
+    "H08",
+    "P09"
+   ],
+   "messages": 71
+  },
+  {
+   "file": "block2_kept.csv",
+   "codes": [
+    "B1",
+    "H08",
+    "P9"
+   ],
+   "messages": 71
+  },
+  {
+   "file": "block3_kept.csv",
+   "codes": [
+    "C1",
+    "H08",
+    "NR44",
+    "P8"
+   ],
+   "messages": 83
+  },
+  {
+   "file": "block4_v2_kept.csv",
+   "codes": [
+    "C2",
+    "D1",
+    "H08",
+    "NSA12",
+    "PSP12"
+   ],
+   "messages": 114
+  },
+  {
+   "file": "block5_v3_kept.csv",
+   "codes": [
+    "ADSF1",
+    "B5",
+    "DF12",
+    "H08",
+    "P07"
+   ],
+   "messages": 106
+  },
+  {
+   "file": "block6_kept.csv",
+   "codes": [
+    "ADF",
+    "H08",
+    "SDFG2"
+   ],
+   "messages": 62
+  },
+  {
+   "file": "block6_v2_kept.csv",
+   "codes": [
+    "N18"
+   ],
+   "messages": 22
+  }
+ ],
+ "messages": 529,
+ "families": 77,
+ "pairs": 241,
+ "agreement_sample": {
+  "share": 0.2,
+  "drawn": "within each person",
+  "ids": [
+   "c019-b-w402",
+   "c031-a-w403",
+   "c031-b-w403",
+   "c031-b-w408",
+   "c032-a-w403",
+   "c032-b-w403",
+   "c033-b-w401",
+   "c033-b-w403",
+   "c033-b-w404",
+   "c034-b-w402",
+   "c036-b-w401",
+   "c037-b-w402",
+   "c039-b-w404",
+   "c040-a-w403",
+   "c040-b-w406",
+   "c041-a-w401",
+   "c041-a-w405",
+   "c043-a-w401",
+   "c044-b-w402",
+   "c044-b-w403",
+   "c045-b-w401",
+   "c046-b-w401",
+   "c046-b-w404",
+   "c054-a-w406",
+   "c054-a-w407",
+   "c054-b-w403",
+   "c055-a-w401",
+   "c055-a-w404",
+   "c057-b-w403",
+   "c058-b-w401",
+   "c059-a-w401",
+   "c061-b-w402",
+   "c061-b-w404",
+   "c062-a-w403",
+   "c062-a-w406",
+   "c062-b-w406",
+   "c062-b-w407",
+   "c063-a-w404",
+   "c063-b-w403",
+   "c064-b-w402",
+   "c066-a-w403",
+   "c066-b-w404",
+   "c067-b-w402",
+   "c068-a-w404",
+   "c069-a-w403",
+   "c069-b-w403",
+   "c071-b-w401",
+   "c071-b-w403",
+   "c072-a-w404",
+   "c073-a-w402",
+   "c073-b-w404",
+   "c073-b-w408",
+   "c074-a-w401",
+   "c079-a-w401",
+   "c080-a-w403",
+   "c081-b-w408",
+   "c083-b-w403",
+   "c084-b-w403",
+   "c085-a-w402",
+   "c086-a-w404",
+   "c086-b-w403",
+   "c086-b-w404",
+   "c087-a-w401",
+   "c087-a-w404",
+   "c087-b-w401",
+   "c088-a-w401",
+   "c088-b-w401",
+   "c096-a-w403",
+   "c105-a-w408",
+   "c105-b-w402",
+   "c107-a-w403",
+   "c107-b-w406",
+   "c107-b-w407",
+   "c108-a-w401",
+   "c108-b-w403",
+   "c108-b-w405",
+   "c112-a-w401",
+   "c113-a-w402",
+   "c114-a-w408",
+   "c115-a-w403",
+   "c115-b-w407",
+   "c116-a-w404",
+   "c116-a-w405",
+   "c116-b-w405",
+   "c117-a-w402",
+   "c117-a-w403",
+   "c117-b-w402",
+   "c118-a-w401",
+   "c118-a-w402",
+   "c119-b-w403",
+   "c119-b-w404",
+   "c120-a-w402",
+   "c123-a-w401",
+   "c123-a-w407",
+   "c124-a-w401",
+   "c124-a-w403",
+   "c124-a-w404",
+   "c125-a-w401",
+   "c125-a-w402",
+   "c125-b-w401",
+   "c125-b-w402",
+   "c125-b-w403",
+   "c130-a-w401",
+   "c131-a-w401",
+   "c138-a-w402",
+   "c139-a-w402",
+   "c149-a-w403"
+  ]
+ },
+ "collection_sha256": "f020b8236452d9c23395597746b6b5d7aba14d76dabdca7c24f3e80c122d3cef"
+}

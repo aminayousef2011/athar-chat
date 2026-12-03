@@ -1,0 +1,264 @@
+{
+  "annotator": "second native speaker (by the author's account)",
+  "date": "2026-12-03",
+  "sheet": "data/raw/private/contrib/wave4/wave4_label_second.xlsx",
+  "n_compared": 107,
+  "unknown_ids": [],
+  "intent": {
+    "n": 107,
+    "agreement": 1.0,
+    "kappa": 1.0,
+    "reading": "almost perfect",
+    "labels": [
+      "create_reminder",
+      "create_alarm",
+      "unsupported"
+    ],
+    "confusion": [
+      [
+        84,
+        0,
+        0
+      ],
+      [
+        0,
+        13,
+        0
+      ],
+      [
+        0,
+        0,
+        10
+      ]
+    ]
+  },
+  "route": {
+    "n": 107,
+    "agreement": 1.0,
+    "kappa": 1.0,
+    "reading": "almost perfect",
+    "labels": [
+      "ACT",
+      "CLARIFY",
+      "ABSTAIN"
+    ],
+    "confusion": [
+      [
+        48,
+        0,
+        0
+      ],
+      [
+        0,
+        49,
+        0
+      ],
+      [
+        0,
+        0,
+        10
+      ]
+    ]
+  },
+  "targets_exact_set": {
+    "n": 49,
+    "agreement": 0.9795918367346939
+  },
+  "targets_kappa": {
+    "date": {
+      "n": 107,
+      "agreement": 1.0,
+      "kappa": 1.0,
+      "reading": "almost perfect",
+      "labels": [
+        "True",
+        "False"
+      ],
+      "confusion": [
+        [
+          14,
+          0
+        ],
+        [
+          0,
+          93
+        ]
+      ]
+    },
+    "time": {
+      "n": 107,
+      "agreement": 0.9906542056074766,
+      "kappa": 0.9547185780787135,
+      "reading": "almost perfect",
+      "labels": [
+        "True",
+        "False"
+      ],
+      "confusion": [
+        [
+          12,
+          0
+        ],
+        [
+          1,
+          94
+        ]
+      ]
+    },
+    "am_pm": {
+      "n": 107,
+      "agreement": 1.0,
+      "kappa": 1.0,
+      "reading": "almost perfect",
+      "labels": [
+        "True",
+        "False"
+      ],
+      "confusion": [
+        [
+          17,
+          0
+        ],
+        [
+          0,
+          90
+        ]
+      ]
+    },
+    "past": {
+      "n": 107,
+      "agreement": 1.0,
+      "kappa": 1.0,
+      "reading": "almost perfect",
+      "labels": [
+        "True",
+        "False"
+      ],
+      "confusion": [
+        [
+          7,
+          0
+        ],
+        [
+          0,
+          100
+        ]
+      ]
+    },
+    "reminder_text": {
+      "n": 107,
+      "agreement": 1.0,
+      "kappa": 1.0,
+      "reading": "almost perfect",
+      "labels": [
+        "True",
+        "False"
+      ],
+      "confusion": [
+        [
+          4,
+          0
+        ],
+        [
+          0,
+          103
+        ]
+      ]
+    }
+  },
+  "unsupported_reason": {
+    "n": 10,
+    "agreement": 1.0,
+    "kappa": 1.0,
+    "reading": "almost perfect",
+    "labels": [
+      "deletion",
+      "recurring",
+      "other_person",
+      "multi_action",
+      "other_tool",
+      "modification",
+      "other"
+    ],
+    "confusion": [
+      [
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        6,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ]
+  },
+  "datetime_same_instant": {
+    "n": 48,
+    "agreement": 1.0
+  },
+  "reminder_text_same": {
+    "n": 40,
+    "agreement": 1.0
+  },
+  "disagreements": [
+    {
+      "id": "c116-b-w405",
+      "gold": "create_reminder/CLARIFY/reminder_text",
+      "annotator": "create_reminder/CLARIFY/time,reminder_text"
+    }
+  ]
+}

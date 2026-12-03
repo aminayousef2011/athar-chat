@@ -169,3 +169,16 @@ items): S1 0.585; S7 − S1 +0.040 [−0.012, 0.095], p 0.16; S4 − S1 −0.097
 
 **Consequence for the report.** Finding 3, the abstract, the conclusion and Table 4 (v3 cells marked
 core v1.0) report both sets.
+
+## 2026-12-02 to 12-03: authorship or shared scenarios? (protocol v4)
+
+Declared before collection in `docs/protocol_v4_authorship.md`, which logs every step (forms, screening,
+writer identity, the checks declared before labelling). S3 trained on D (338), D+W (D + 529 wave-4
+messages on 77 cards no evaluation set uses) and D+H (v3's frozen S3-human). Result
+(`scripts/wave4_analysis.py`, `results/wave4/evaluation.json`): D+W minus D +0.092 [0.042, 0.150]
+on the natural set and +0.098 [0.038, 0.163] on v3, Holm p = 0.004 each; D+H minus D+W on v3 -0.009,
+p = 0.82; every declared check leaving doubtful writers out +0.088 to +0.106. Writer identity (8
+people) rests on the contributors' own account; writing habits separate 5 groups. Second-annotator
+agreement on a 20% sample: intent and route kappa 1.00 (`results/wave4/agreement.md`; see the
+protocol log on how closely it matches the author's sheet). S6 not run. Report: Finding 2, abstract,
+conclusion and Table 14.

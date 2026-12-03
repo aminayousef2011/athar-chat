@@ -50,8 +50,10 @@ out-of-scope requests (0.853 vs 0.300); fine-tuned Jais 2 still ties the rules t
 On 236 messages from 17 further writers (protocol v3, registered before any v3 system existed),
 adding the natural-set human messages to training raised S3 by +0.089 (Holm p = 0.002) and
 MARBERTv2 by +0.088 (Holm p = 0.0002); retrained S3 equals the rules (0.589 each). The human data
-share v3's scenario cards, so this shows that in-distribution data help, not that human authorship
-does. Four post hoc extractor fixes (core v1.2) then added 0.047-0.051 STS to every v3 system.
+share v3's scenario cards; a post hoc follow-up declared before collection (protocol v4) trained
+S3 on 529 messages by 8 further writers on 77 scenarios in no evaluation set instead: +0.092 on the
+natural set and +0.098 on v3 (Holm p = 0.004 each), as much as the in-domain human data (-0.009,
+p = 0.82). So human authorship, not shared scenarios, carries the gain. Four post hoc extractor fixes (core v1.2) then added 0.047-0.051 STS to every v3 system.
 
 **Research question:** does lightweight text classification (S2: word TF-IDF + logistic
 regression; S3: S2 + character n-grams) improve *Safe Task Success* over keyword rules (S1) when
