@@ -1,13 +1,13 @@
 {
-  "annotator": "second native speaker (by the author's account)",
-  "date": "2026-12-03",
-  "sheet": "data/raw/private/contrib/wave4/wave4_label_second.xlsx",
+  "annotator": "Ibrahim",
+  "date": "2026-12-04",
+  "sheet": "data/raw/private/contrib/wave4/wave4_label_second_ibrahim_2026-12-04.xlsx",
   "n_compared": 107,
   "unknown_ids": [],
   "intent": {
     "n": 107,
-    "agreement": 1.0,
-    "kappa": 1.0,
+    "agreement": 0.9813084112149533,
+    "kappa": 0.9499063670411985,
     "reading": "almost perfect",
     "labels": [
       "create_reminder",
@@ -16,9 +16,9 @@
     ],
     "confusion": [
       [
-        84,
+        82,
         0,
-        0
+        2
       ],
       [
         0,
@@ -34,8 +34,8 @@
   },
   "route": {
     "n": 107,
-    "agreement": 1.0,
-    "kappa": 1.0,
+    "agreement": 0.897196261682243,
+    "kappa": 0.824825122786129,
     "reading": "almost perfect",
     "labels": [
       "ACT",
@@ -44,13 +44,13 @@
     ],
     "confusion": [
       [
-        48,
-        0,
-        0
+        41,
+        5,
+        2
       ],
       [
-        0,
-        49,
+        4,
+        45,
         0
       ],
       [
@@ -61,54 +61,54 @@
     ]
   },
   "targets_exact_set": {
-    "n": 49,
-    "agreement": 0.9795918367346939
+    "n": 45,
+    "agreement": 0.7555555555555555
   },
   "targets_kappa": {
     "date": {
       "n": 107,
-      "agreement": 1.0,
-      "kappa": 1.0,
-      "reading": "almost perfect",
+      "agreement": 0.897196261682243,
+      "kappa": 0.4671797193300135,
+      "reading": "moderate",
       "labels": [
         "True",
         "False"
       ],
       "confusion": [
         [
-          14,
-          0
+          6,
+          8
         ],
         [
-          0,
-          93
+          3,
+          90
         ]
       ]
     },
     "time": {
       "n": 107,
-      "agreement": 0.9906542056074766,
-      "kappa": 0.9547185780787135,
-      "reading": "almost perfect",
+      "agreement": 0.9532710280373832,
+      "kappa": 0.756486117432863,
+      "reading": "substantial",
       "labels": [
         "True",
         "False"
       ],
       "confusion": [
         [
-          12,
-          0
+          9,
+          3
         ],
         [
-          1,
-          94
+          2,
+          93
         ]
       ]
     },
     "am_pm": {
       "n": 107,
-      "agreement": 1.0,
-      "kappa": 1.0,
+      "agreement": 0.9532710280373832,
+      "kappa": 0.8292371528886051,
       "reading": "almost perfect",
       "labels": [
         "True",
@@ -116,19 +116,19 @@
       ],
       "confusion": [
         [
-          17,
-          0
+          15,
+          2
         ],
         [
-          0,
-          90
+          3,
+          87
         ]
       ]
     },
     "past": {
       "n": 107,
-      "agreement": 1.0,
-      "kappa": 1.0,
+      "agreement": 0.9719626168224299,
+      "kappa": 0.8088147706968433,
       "reading": "almost perfect",
       "labels": [
         "True",
@@ -140,28 +140,28 @@
           0
         ],
         [
-          0,
-          100
+          3,
+          97
         ]
       ]
     },
     "reminder_text": {
       "n": 107,
-      "agreement": 1.0,
-      "kappa": 1.0,
-      "reading": "almost perfect",
+      "agreement": 0.9813084112149533,
+      "kappa": 0.7402912621359223,
+      "reading": "substantial",
       "labels": [
         "True",
         "False"
       ],
       "confusion": [
         [
-          4,
-          0
+          3,
+          1
         ],
         [
-          0,
-          103
+          1,
+          102
         ]
       ]
     }
@@ -247,18 +247,123 @@
     ]
   },
   "datetime_same_instant": {
-    "n": 48,
-    "agreement": 1.0
+    "n": 41,
+    "agreement": 0.9024390243902439
   },
   "reminder_text_same": {
-    "n": 40,
-    "agreement": 1.0
+    "n": 33,
+    "agreement": 0.9393939393939394
   },
   "disagreements": [
     {
-      "id": "c116-b-w405",
+      "id": "c031-b-w408",
+      "gold": "create_reminder/CLARIFY/date,time",
+      "annotator": "create_reminder/CLARIFY/time"
+    },
+    {
+      "id": "c044-b-w403",
+      "gold": "create_reminder/CLARIFY/time",
+      "annotator": "create_reminder/CLARIFY/am_pm"
+    },
+    {
+      "id": "c055-a-w401",
+      "gold": "create_reminder/ACT/",
+      "annotator": "create_reminder/CLARIFY/am_pm"
+    },
+    {
+      "id": "c057-b-w403",
+      "gold": "create_reminder/CLARIFY/time",
+      "annotator": "create_reminder/CLARIFY/date,time"
+    },
+    {
+      "id": "c058-b-w401",
+      "gold": "create_reminder/CLARIFY/am_pm",
+      "annotator": "create_reminder/ACT/"
+    },
+    {
+      "id": "c062-a-w403",
+      "gold": "create_reminder/ACT/",
+      "annotator": "unsupported/ABSTAIN/"
+    },
+    {
+      "id": "c062-b-w407",
+      "gold": "create_reminder/CLARIFY/date,am_pm",
+      "annotator": "create_reminder/CLARIFY/am_pm"
+    },
+    {
+      "id": "c063-a-w404",
+      "gold": "create_reminder/ACT/",
+      "annotator": "create_reminder/CLARIFY/time"
+    },
+    {
+      "id": "c063-b-w403",
+      "gold": "create_reminder/ACT/",
+      "annotator": "create_reminder/CLARIFY/date"
+    },
+    {
+      "id": "c064-b-w402",
+      "gold": "create_reminder/CLARIFY/date",
+      "annotator": "create_reminder/CLARIFY/past"
+    },
+    {
+      "id": "c068-a-w404",
+      "gold": "create_reminder/ACT/",
+      "annotator": "create_reminder/CLARIFY/am_pm"
+    },
+    {
+      "id": "c083-b-w403",
       "gold": "create_reminder/CLARIFY/reminder_text",
-      "annotator": "create_reminder/CLARIFY/time,reminder_text"
+      "annotator": "create_reminder/ACT/"
+    },
+    {
+      "id": "c086-b-w403",
+      "gold": "create_reminder/CLARIFY/time,reminder_text",
+      "annotator": "create_reminder/CLARIFY/reminder_text"
+    },
+    {
+      "id": "c086-b-w404",
+      "gold": "create_reminder/CLARIFY/time,reminder_text",
+      "annotator": "create_reminder/CLARIFY/reminder_text"
+    },
+    {
+      "id": "c105-b-w402",
+      "gold": "create_reminder/CLARIFY/date",
+      "annotator": "create_reminder/CLARIFY/past"
+    },
+    {
+      "id": "c107-b-w406",
+      "gold": "create_reminder/CLARIFY/am_pm",
+      "annotator": "create_reminder/CLARIFY/time"
+    },
+    {
+      "id": "c108-a-w401",
+      "gold": "create_reminder/ACT/",
+      "annotator": "unsupported/ABSTAIN/"
+    },
+    {
+      "id": "c114-a-w408",
+      "gold": "create_reminder/CLARIFY/date",
+      "annotator": "create_reminder/ACT/"
+    },
+    {
+      "id": "c115-b-w407",
+      "gold": "create_reminder/CLARIFY/date",
+      "annotator": "create_reminder/CLARIFY/reminder_text"
+    },
+    {
+      "id": "c119-b-w403",
+      "gold": "create_reminder/ACT/",
+      "annotator": "create_reminder/CLARIFY/date"
+    },
+    {
+      "id": "c123-a-w407",
+      "gold": "create_alarm/CLARIFY/date",
+      "annotator": "create_alarm/ACT/"
+    },
+    {
+      "id": "c125-b-w402",
+      "gold": "create_reminder/CLARIFY/date",
+      "annotator": "create_reminder/CLARIFY/past"
     }
   ]
 }

@@ -148,3 +148,11 @@ fixed by this document and the commit that adds it. Any change is logged below w
   +0.088 and +0.106. Reading (section 3): human writing helps without shared scenarios, supporting
   authorship over scenario overlap. D+W adds more human messages than D+H (529 against 213-222), so
   the two are not size-matched.
+- 2026-12-04: the second sheet was relabelled. Because the 2026-12-03 sheet matched the author's
+  labels in every typed time and wording, the same 107 messages were given to Ibrahim (v3's second
+  annotator) on a fresh blank copy, in a new order (seed 20261204) and without writer codes; he labelled
+  it blind. One typed time, c041-a-w405 `21:0:00`, was corrected to 21:00 after he confirmed it (his
+  returned file is kept unchanged; the corrected copy is the one scored). Agreement, 107 messages
+  (`results/wave4/agreement.md`, replacing the 2026-12-03 figures): intent 98.1%, kappa 0.95; route
+  89.7%, kappa 0.82; times 90.2% (41 both ACT); reminder wording 93.9%; CLARIFY target sets 75.6%. The
+  analysis uses the author's labels only, so the result above is unchanged.

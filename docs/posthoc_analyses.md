@@ -179,6 +179,7 @@ messages on 77 cards no evaluation set uses) and D+H (v3's frozen S3-human). Res
 on the natural set and +0.098 [0.038, 0.163] on v3, Holm p = 0.004 each; D+H minus D+W on v3 -0.009,
 p = 0.82; every declared check leaving doubtful writers out +0.088 to +0.106. Writer identity (8
 people) rests on the contributors' own account; writing habits separate 5 groups. Second-annotator
-agreement on a 20% sample: intent and route kappa 1.00 (`results/wave4/agreement.md`; see the
-protocol log on how closely it matches the author's sheet). S6 not run. Report: Finding 2, abstract,
+agreement on the seeded 20% sample (107 messages, Ibrahim, labelled blind on a fresh copy): intent
+kappa 0.95, route kappa 0.82 (`results/wave4/agreement.md`; an earlier second sheet that matched the
+author's in every typed value was replaced, see the protocol log). S6 not run. Report: Finding 2, abstract,
 conclusion and Table 14.

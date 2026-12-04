@@ -64,6 +64,7 @@ CA = load("results/posthoc/ceiling_ambiguity.json")  # post hoc: ceiling on agre
 LT = load("results/posthoc/learned_text.json")   # post hoc: learned reminder-text tagger (scripts/posthoc_learned_text.py)
 AGREE_V3 = load("results/v3/agreement.json")
 V3_MAN = load("data/v3/manifest.json")
+W4AG = load("results/wave4/agreement.json")      # protocol v4: Ibrahim's blind labels on the 20% sample
 W4 = load("results/wave4/evaluation.json")       # post hoc, protocol v4: human data on scenarios in no evaluation set (scripts/wave4_analysis.py)
 # S7's natural-set score is the per-item mean over three seeds; the generated table holds it at full
 # precision (the per-seed values stored with the LLM results are rounded).
@@ -642,7 +643,8 @@ def build(commit: str, branch: str) -> Report:
             and abs(W4["sets"]["v3"]["systems"]["D+H"]["sts"] - v3s["S3-human"]["sts"]) < 5e-4
             and abs(W4["sets"]["v3"]["systems"]["D"]["sts"] - v3s["S3-drafted"]["sts"]) < 5e-4
             and min(w4_checks) > 0.08
-            and all(load("results/wave4/agreement.json")[k]["kappa"] == 1.0 for k in ("intent", "route")),
+            and W4AG["annotator"] == "Ibrahim" and W4AG["n_compared"] == 107
+            and W4AG["intent"]["kappa"] > 0.9 and W4AG["route"]["kappa"] > 0.8,
             "protocol v4: wave-4 human data on unseen scenarios help S3 on both sets, as much as in-domain data")
     n_human = 215  # the figure used in docs/report.md and the registered protocol v3
     require(abs(st.mean(f["contributor_training"] for f in HUM["folds"].values()) - n_human) < 1,
@@ -1390,8 +1392,10 @@ def build(commit: str, branch: str) -> Report:
     R.table("Post hoc, protocol v4 (`docs/protocol_v4_authorship.md`, declared before collection; "
             "`scripts/wave4_analysis.py`): S3 with its frozen settings and core v1.1. Wave 4: 529 messages "
             "on the 77 scenario cards that no split, the natural set or v3 uses, by 8 writers by their own "
-            f"account (writing habits separate {W4['wave4']['habit_groups']} groups); author-labelled, a second annotator "
-            "labelled a 20% sample (intent and route κ = 1.00). D is v3's S3-drafted and D+H its S3-human "
+            f"account (writing habits separate {W4['wave4']['habit_groups']} groups); author-labelled; a second annotator "
+            "labelled a seeded 20% sample blind "
+            f"(Ibrahim, {W4AG['n_compared']} messages; intent κ = {W4AG['intent']['kappa']:.2f}, route κ = "
+            f"{W4AG['route']['kappa']:.2f}). D is v3's S3-drafted and D+H its S3-human "
             "(block cross-fitted). D+W minus D: family permutation test, Holm over the two sets, p = "
             f"{w4n['p_holm']:.3f} each; D+H minus D+W p = {w4s['p_value']:.2f}. Declared checks leaving "
             f"doubtful writers out of W: {signed(min(w4_checks))} to {signed(max(w4_checks))}.",
