@@ -795,15 +795,13 @@ def build(commit: str, branch: str) -> Report:
         "must execute (ACT), ask for missing details (CLARIFY) or decline "
         f"(ABSTAIN). We built a {n_all}-request benchmark and compared intent recognizers in one shared "
         "pipeline by Safe Task Success (STS: right decision and arguments). "
-        f"On {n_conf} messages from {n_writers} new writers, keyword rules beat TF-IDF classifiers trained "
+        f"(1) On {n_conf} messages from {n_writers} new writers, keyword rules beat TF-IDF classifiers trained "
         f"on mostly AI-drafted data (STS {f3(n1['safe_task_success'])} vs {f3(n2['safe_task_success'])}, "
-        f"Holm p = {tests['N1 S1 vs S2']['p_holm']:.4f}), and QLoRA fine-tuning beat few-shot prompting of "
-        f"Jais 2 (post hoc; {signed(qv_d['difference'])} and {signed(qv_vd['difference'])} on the two new-writer "
-        f"sets, Holm p ≤ {max(qv_d['p_holm'], qv_vd['p_holm']):.4f}). In a pre-registered "
-        f"test on {v3_n} messages from {len(V3['writers'])} further writers, adding in-domain human messages "
-        f"raised TF-IDF and MARBERTv2 by about {v3a['difference']:.2f} STS (Holm p ≤ "
-        f"{max(v3a['p_holm'], v3b['p_holm']):.3f}), to the rules' level (post hoc: also on "
-        "unseen scenarios). With gold intents STS is only "
+        f"Holm p = {tests['N1 S1 vs S2']['p_holm']:.4f}). (2) Human-written training data close the gap: in a "
+        f"pre-registered test on {v3_n} messages from {len(V3['writers'])} further writers they raised TF-IDF and "
+        f"MARBERTv2 by about {v3a['difference']:.2f} STS; post hoc, human messages on unseen scenarios raised TF-IDF as much. (3) QLoRA fine-tuning beat few-shot "
+        f"prompting of Jais 2 on both new-writer sets ({signed(qv_d['difference'])}, {signed(qv_vd['difference'])}) "
+        f"but not the rules. With gold intents STS is only "
         f"{f3(no['safe_task_success'])}: the hand-written extractor limits every system.")
 
     # 1 ------------------------------------------------------------------------------------------
@@ -910,7 +908,8 @@ def build(commit: str, branch: str) -> Report:
         "Extraction is rule-based: times need date arithmetic and no span-labelled data existed at the "
         "freeze (see Finding 4).")
     R.para(
-        "**Systems compared.** **S1:** hand-written trigger and out-of-scope lexicons, untrained. **S2:** word TF-IDF "
+        "**Systems compared.** **Rules (S1):** hand-written "
+        "trigger and out-of-scope lexicons, untrained. **TF-IDF (S2):** word TF-IDF "
         "with class-balanced logistic regression [4]; **S3:** S2 plus character 2-4-grams for spelling "
         "variation; both fitted on train, with C and n-grams chosen by dev intent macro-F1 "
         f"(S2: C = {FREEZE_C['S2']:g}; S3: C = {FREEZE_C['S3']:g}). **Oracle:** gold intents. "
@@ -988,7 +987,7 @@ def build(commit: str, branch: str) -> Report:
     R.h2("4.2 Results")
     h1_, h2_ = cmp_["S2 vs S1"], cmp_["S3 vs S1"]
     R.para(
-        "**Finding 1: rules beat drafted-data classifiers.** On new writers (Table 2) "
+        "**Finding 1 (RQ1: no): rules beat drafted-data classifiers.** On new writers (Table 2) "
         f"rules lead TF-IDF by {signed(N1['difference'])} {ci(N1['ci'])} STS (Holm p = "
         f"{N1['p_holm']:.4f}; 13 of 17 writers). The adjudication does not drive it: on the second "
         f"annotator's own labels the lead is {signed(N1b['difference'])} [{N1b['ci'][0]:.3f}, "
@@ -996,7 +995,7 @@ def build(commit: str, branch: str) -> Report:
         f"author's test agrees (Holm p ≤ {max(h1_['p_holm'], h2_['p_holm']):.3f}) but alone is "
         "inconclusive (Holm p 0.055-0.526 clustering by sentence frame, Table 6). "
         "TF-IDF's extra test failures are all intent errors (Tables 10, 11). "
-        f"**Safety:** of S1's {exec_n} natural calls, {harm_n} were harmful (wrong tool, time, or "
+        f"**Safety:** of the rules' {exec_n} natural calls, {harm_n} were harmful (wrong tool, time, or "
         f"unwanted) and {lenient_items} misworded.")
     # Tables 2 (locked test) and natural set share one table: same columns, one caption and header
     def main_row(name: str, m: dict, c: dict) -> list[str]:
@@ -1044,17 +1043,18 @@ def build(commit: str, branch: str) -> Report:
              v3row("S6 MARBERTv2", "+ human data", "S6-human (seed mean)")],
             widths=[3.4, 3.0, 4.1, 5.5], bold_rows={2, 4})
     R.para(
-        "**Finding 2: human-written data close the gap.** On v3, adding human "
-        f"messages raised S3 by {signed(v3a['difference'])} {ci(v3a['ci'])} (Holm p = "
+        "**Finding 2 (RQ2: yes): human data close the gap.** On v3, "
+        f"adding human messages raised TF-IDF by {signed(v3a['difference'])} {ci(v3a['ci'])} (Holm p = "
         f"{v3a['p_holm']:.3f}) and MARBERTv2 by {signed(v3b['difference'])} {ci(v3b['ci'])} (Holm "
         f"p = {v3b['p_holm']:.4f}), mostly out of scope; {n_human} human messages alone beat {n_fit} "
-        f"drafted ones ({signed(v3_ctrl['difference'])}). S3 then equals the rules; MARBERTv2 "
-        f"exceeds them ({signed(v3_s6r['difference'])} {ci(v3_s6r['ci'])}, estimate). "
-        "**Not shared scenarios** (post hoc, v4): 529 messages by 8 further writers on 77 unseen scenarios "
-        f"helped S3 as much ({signed(w4n['difference'])} natural, {signed(w4v['difference'])} v3, Holm p = "
-        f"{max(w4n['p_holm'], w4v['p_holm']):.3f}; writer identity self-reported).")
+        f"drafted ones ({signed(v3_ctrl['difference'])}). TF-IDF then ties the rules; MARBERTv2 "
+        f"beats them ({signed(v3_s6r['difference'])} {ci(v3_s6r['ci'])}, estimate). "
+        "**Not shared scenarios** (post hoc; Table 14): 529 messages by 8 "
+        "self-reported writers on 77 unseen scenarios helped as much "
+        f"({signed(w4n['difference'])} natural, {signed(w4v['difference'])} v3, Holm p = "
+        f"{max(w4n['p_holm'], w4v['p_holm']):.3f}).")
     R.para(
-        "**Finding 3 (RQ3, post hoc): adaptation beats prompting, not the rules.** With model, "
+        "**Finding 3 (RQ3, post hoc: yes against prompting, not the rules).** With model, "
         "data and pipeline fixed, QLoRA Jais 2 (S7) beat 6-shot Jais 2 (S4) on both new-writer sets "
         f"(natural {signed(qv_d['difference'])} {ci(qv_d['ci'])}, v3 {signed(qv_vd['difference'])} "
         f"{ci(qv_vd['ci'])}; Holm p ≤ {max(qv_d['p_holm'], qv_vd['p_holm']):.4f}), mostly on out-of-scope "
@@ -1097,8 +1097,8 @@ def build(commit: str, branch: str) -> Report:
     R.h1("5. Conclusion")
     R.para(
         "**Contribution:** a new Egyptian Arabic benchmark for deciding when an assistant should act, "
-        "ask or decline, and evidence that training data matter more than model class. RQ1 no, RQ2 yes "
-        "(authorship, not shared scenarios), RQ3 yes against prompting (both new-writer sets), not the rules. "
+        "ask or decline, and evidence that training data matter more than model class. RQ1 no; RQ2 yes, "
+        "through human authorship; RQ3 yes against prompting, not the rules. "
         "**For developers:** start from rules, collect a few hundred real messages, fine-tune rather "
         "than prompt an LLM, and fix the extractor first: it limits every system.")
 
@@ -1173,13 +1173,14 @@ def build(commit: str, branch: str) -> Report:
             ["S8 Jais-3-7B greedy, with exemplars (1 run)", v3_prec, "–", "–", f"{gs['S8-fair']['sts']:.3f}"],
             ["S9 from that S8", v3_prec, "–", "–", f"{gs['S9-fair']['sts']:.3f}"]]
     require(abs(gs["S1-v1.1"]["sts"] - v3s["S1-v1.1"]["sts"]) < 1e-9, "same S1 v1.1 score in both v3 result files")
-    R.table("Safe Task Success of the extension systems on the three locked sets, with the numeric format "
-            "each GPU model ran in, or CPU (S4: primary setting, 6 examples with prior calibration; S5/S6 fitted after "
-            "both evaluations, exploratory; the registered v3 S6 runs of Table 3 were trained on a Kaggle T4). "
-            "¹S9 uses core v1.1, whose fix was drawn from the test errors. "
-            "v3: core v1.1; the GPU rows were frozen before labelling (amendments A5, A7), descriptive. "
-            "²Core v1.0, as on the natural set: S4/S7 Jais 2 run on v3 after its results were known "
-            "(declared 2026-12-02 before running; post hoc), S1 rescored to match.",
+    R.table("Safe Task Success of the extension systems on the three locked sets. Format: the numeric "
+            "format each GPU model ran in, or CPU. S4 is the primary setting (6 examples, prior calibration); "
+            "S5/S6 were fitted after both evaluations (exploratory); the registered v3 S6 runs of Table 3 were "
+            "trained on a Kaggle T4. v3 uses core v1.1; its GPU rows were frozen before "
+            "labelling (amendments A5, A7) and are descriptive. ¹Not run: S9 uses core v1.1, whose fix "
+            "came from the test errors. ²Core v1.0, as on the natural set: Jais 2 S4/S7 were run on "
+            "v3 after its results were known (declared 2026-12-02, before running; post hoc), and S1 was "
+            "rescored to match.",
             ["System", "Format", "Locked test (120)", "Natural (238)", f"v3 ({v3_n})"], ext,
             widths=[5.0, 1.7, 3.4, 3.4, 2.5])
     j3 = load("results/s4/7a-jais3/s4_results/jais3-7b.json")["systems"]
