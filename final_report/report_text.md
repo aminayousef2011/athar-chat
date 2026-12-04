@@ -22,7 +22,7 @@ Research questions. (RQ1) With the extractor and policy shared, does supervised 
 ## 2. Deliverables
 
 
-• Repository: https://github.com/aminayousef2011/athar-chat (branch report-tier1), commit 4176482f12f9fe4934480c0ed3edffbec543dfd7; this PDF is built from it.
+• Repository: https://github.com/aminayousef2011/athar-chat (branch report-tier1), commit a74eee16ec047cbf943fe31e7b98b1ae2d951be7; this PDF is built from it.
 
 
 • Data: benchmark (458) data/athar.jsonl, splits data/splits/manifest.json, natural set (247) data/natural/natural.jsonl, v3 data/v3/manifest.json (texts private); data card and guides in docs/; data licence CC BY 4.0 (data/LICENSE).
@@ -305,7 +305,7 @@ Table 13. Post hoc: learned reminder-text tagger (scripts/posthoc_learned_text.p
 | drafted + author → v3 | 215 | 29 / 32 of 52 | 0.669 → 0.674 | +0.004 [0.000, 0.014] | 1.000 | 2 / 1 |
 | natural (human) → v3 | 61 | 29 / 40 of 52 | 0.669 → 0.708 | +0.038 [0.013, 0.067] | 0.023 | 11 / 2 |
 
-Table 14. Post hoc, protocol v4 (docs/protocol_v4_authorship.md, declared before collection; scripts/wave4_analysis.py): S3 with its frozen settings and core v1.1. Wave 4: 529 messages on the 77 scenario cards that no split, the natural set or v3 uses, by 8 writers by their own account (writing habits separate 5 groups); author-labelled, a second annotator labelled a 20% sample (intent and route κ = 1.00). D is v3's S3-drafted and D+H its S3-human (block cross-fitted). D+W minus D: family permutation test, Holm over the two sets, p = 0.004 each; D+H minus D+W p = 0.82. Declared checks leaving doubtful writers out of W: +0.088 to +0.106.
+Table 14. Post hoc, protocol v4 (docs/protocol_v4_authorship.md, declared before collection; scripts/wave4_analysis.py): S3 with its frozen settings and core v1.1. Wave 4: 529 messages on the 77 scenario cards that no split, the natural set or v3 uses, by 8 writers by their own account (writing habits separate 5 groups); author-labelled; a second annotator labelled a seeded 20% sample blind (Ibrahim, 107 messages; intent κ = 0.95, route κ = 0.82). D is v3's S3-drafted and D+H its S3-human (block cross-fitted). D+W minus D: family permutation test, Holm over the two sets, p = 0.004 each; D+H minus D+W p = 0.82. Declared checks leaving doubtful writers out of W: +0.088 to +0.106.
 
 | Training data | Messages | Natural set (238) STS | v3 (236) STS |
 | D: drafted + author | 338 | 0.580 [0.502, 0.655] | 0.500 [0.429, 0.567] |
