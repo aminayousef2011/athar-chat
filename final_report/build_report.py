@@ -343,6 +343,7 @@ class Report:
                     del fonts.attrib[qn(attr)]
         self._footer(sec)
         self.table_no = 0
+        self.figure_no = 0
 
     def _footer(self, sec) -> None:
         p = sec.footer.paragraphs[0]
@@ -443,6 +444,17 @@ class Report:
         self.doc.paragraphs[-1].paragraph_format.page_break_before = True
 
     # tables
+    def figure(self, caption: str, path: Path, width_cm: float = 15.0) -> None:
+        """A committed figure (drawn by scripts/make_figures.py from the stored results) with a
+        numbered caption in the table-caption style."""
+        self.figure_no += 1
+        self.doc.add_picture(str(path), width=Cm(width_cm))
+        pic = self.doc.paragraphs[-1]
+        fmt(pic, align=WD_ALIGN_PARAGRAPH.CENTER, before=6, after=3, line=1.0, keep_next=True)
+        cap = self.doc.add_paragraph()
+        fmt(cap, align=WD_ALIGN_PARAGRAPH.LEFT, before=0, after=6, line=1.0)
+        add_runs(cap, f"**Figure {self.figure_no}.** {caption}", size=10)
+
     def table(self, caption: str, header: list[str], rows: list[list[str]],
               widths: list[float] | None = None, bold_rows: set[int] | None = None) -> None:
         self.table_no += 1
@@ -951,6 +963,13 @@ def build(commit: str, branch: str) -> Report:
     require(AGREE_TEST["n_compared"] == 60 and AGREE_NAT["n_compared"] == len(NAT_ITEMS)
             and AGREE_TEST["n_compared"] + AGREE_NAT["n_compared"] + AGREE_V3["n_compared"] > 100,
             "appendix E: second annotations, 60 on the test and far more than the planned 100 overall")
+    require("On **2026-10-15**" in (ROOT / "docs/jais3.md").read_text(encoding="utf-8")
+            and "after the models were frozen (2026-10-12)" in (ROOT / "docs/jais3.md").read_text(encoding="utf-8")
+            and "Jais 2 8B stays the pre-registered S4 model"
+            in (ROOT / "docs/evaluation_protocol.md").read_text(encoding="utf-8")
+            and "| N3 | S9 vs S8" in (ROOT / "docs/protocol_natural.md").read_text(encoding="utf-8")
+            and f'{NAT["tests"]["N3 S9 vs S8"]["difference"]:.3f}' == "0.102",
+            "appendix E: Jais 3 released 15 Oct after the 12 Oct freeze; Jais 2 stayed registered; N3 +0.102")
     R.h2("3.4 Changes from the proposal")
     R.para(
         "**Scope.** One message carries no account or calendar state, so authorization and hand-off "
@@ -1211,6 +1230,23 @@ def build(commit: str, branch: str) -> Report:
         f"(S9) beat end-to-end tool calling (S8) on the natural set by {signed(N3['difference'])} STS "
         f"(Holm p = {N3['p_holm']:.3f}), mostly as a fallback: in {s9_fallback} of the {s9_gain} item gains "
         "over three seeds S8 made no valid call and S1's intent answered.")
+
+    fig_path = ROOT / "docs/figures/failure_profiles.png"
+    s8_route = [m["metrics"]["success_by_gold_route"]
+                for m in load("results/s4/7cd-s7-s8/s4_results/s8_jais3-7b.json")["systems"].values()]
+    s8_mean = {r: st.mean(m[r] for m in s8_route) for r in ("ACT", "CLARIFY", "ABSTAIN")}
+    oracle_route = TEST["systems"]["oracle"]["metrics"]["success_by_gold_route"]
+    require(fig_path.exists()
+            and f'{oracle_route["ACT"]:.2f}' == "0.68" and f'{oracle_route["CLARIFY"]:.2f}' == "0.86"
+            and f'{s8_mean["ACT"]:.2f}' == "0.91" and f'{s8_mean["CLARIFY"]:.2f}' == "0.53",
+            "figure 1: the bars it is drawn from still match the stored locked-test outputs")
+    R.figure(
+        "Success by gold route on the locked test, drawn by scripts/make_figures.py from the stored "
+        "outputs. The shared pipeline and end-to-end tool calling fail on opposite sides: Jais-3-7B "
+        "alone (S8) resolves complete requests best, 0.91 against the oracle's 0.68, but asks "
+        "correctly least often, 0.53 against 0.86. That asymmetry, not a difference in overall "
+        "skill, is what the deterministic policy in S9 repairs.",
+        fig_path)
     R.para(
         "**Precision.** Kaggle's T4 GPUs have no bf16, so the models ran in different formats: Jais 2 "
         "overflowed in fp16 and ran 4-bit, Jais-3-7B and Qwen3 ran in fp16, the smaller models in fp32. "
@@ -1428,6 +1464,7 @@ def build(commit: str, branch: str) -> Report:
         "uv run python scripts/error_analysis.py --out results/error_analysis   # T2, T10",
         "uv run python scripts/natural_tables.py                     # T2",
         "uv run python scripts/posthoc_analysis.py --out results/posthoc        # T6",
+        "uv run --with matplotlib python scripts/make_figures.py --out docs/figures  # Figure 1",
         "uv run python scripts/posthoc_llm_vs_rules.py               # T8",
         "uv run python scripts/posthoc_qlora_vs_fewshot.py           # 4.2, Finding 3",
         "uv run python scripts/wave4_analysis.py   # T14 (needs the private wave-4 texts)",
@@ -1466,10 +1503,28 @@ def build(commit: str, branch: str) -> Report:
         "and their labels, recruited the contributors, ran the experiments and is responsible for every "
         "claim in this report.")
 
-    R.h1("Appendix E. Smaller changes from the proposal")
+    R.h1("Appendix E. Further changes from the proposal")
     R.para(
         "Section 3.4 lists the changes that shape the results. The rest are recorded here so that the "
-        "deviation list is complete. **Recruitment.** The first call for contributors, a Google Form, "
+        "deviation list is complete.")
+    R.para(
+        "**Models: Jais 2 to Jais 3.** The proposal named Jais-2-8B-Chat as the base model and asked "
+        "that any substitution be documented before the experiments. The first implementation commits "
+        "are dated 7 October and the systems froze on 12 October. On 15 October, after that freeze but before "
+        "the locked test was opened, MBZUAI's Institute of Foundation Models, Inception42 and Cerebras "
+        "released Jais 3, with native tool calling. Rather than swap the pre-registered model, which "
+        "would have broken the protocol, Jais 2 was kept as the registered S4 and Jais 3 added "
+        "alongside it, so the core comparison, the data and the metrics did not change. This also "
+        "bought two comparisons the proposal did not plan: like-for-like Jais 2 against Jais 3 under "
+        "one prompt and calibration, and a size-matched test of general Arabic Jais-3-3.7B against "
+        "Egyptian Nile-Chat-4B. The release's agentic claims were then tested on a dialect it does not "
+        "name: S8 lets Jais-3-7B route each request by its own tool calling, and S9 puts the "
+        "deterministic policy around it. S9 beat S8 by 0.102 STS on the natural set (Holm p = 0.001), "
+        "the pre-registered hypothesis N3; in 56 of the 73 items gained over three seeds S8 had made "
+        "no valid call at all. Design and integration: docs/jais3.md; protocol entry, "
+        "docs/evaluation_protocol.md section 10.")
+    R.para(
+        "**Recruitment.** The first call for contributors, a Google Form, "
         "gathered 21 responses before the system freeze; 19 shared one writing pattern and several "
         "codes gave identical answers, so all were discarded (protocol log, 10 October) and the "
         "author wrote the locked test instead.")
