@@ -22,7 +22,7 @@ Research questions. (RQ1) With the extractor and policy shared, does supervised 
 ## 2. Deliverables
 
 
-• Repository: https://github.com/aminayousef2011/athar-chat (branch report-tier1), commit 5bdfc8fe0d6b0f0460e51b3726e12451dd8e1d59; this PDF is built from it.
+• Repository: https://github.com/aminayousef2011/athar-chat (branch report-tier1), commit cceb0e6db0e4baa120d2b026e3cc647de276c6b5; this PDF is built from it.
 
 
 • Data: benchmark (458) data/athar.jsonl, splits data/splits/manifest.json, natural set (247) data/natural/natural.jsonl, v3 data/v3/manifest.json (texts private); data card and guides in docs/; data licence CC BY 4.0 (data/LICENSE).
@@ -76,7 +76,7 @@ Scope. One message carries no account or calendar state, so authorization and ha
 ## 4.1 Evaluation data and metrics
 
 
-Evaluation data. All three sets are native-written and cover all routes, incomplete variants and in-domain out-of-scope requests, mostly about project management. Test intervals span about ±0.09 STS, so the new-writer sets carry the conclusions. Training data is relevant (same tools, routes and contract) but inadequate in quality and coverage: 64% are code-switched against 20% of the test and 35% of the natural set; 88% of training reminders use «فكرني» and 5% «تذكير», against 50% and 42% in the test. Separation. Splits follow scenario families under a hash-locked manifest; features and hyper-parameters use train/dev only; each set was scored once, after its systems were frozen. Limitations. The test is one writer's templated phrasing (52 sentence frames; 59 items share one with train); natural and v3 test new writers, not new scenarios. C and n-grams came from 40 mostly drafted dev items.
+Evaluation data. All three sets are native-written and cover all routes, incomplete variants and in-domain out-of-scope requests, mostly about project management. Test intervals span about ±0.09 STS, so the new-writer sets carry the conclusions. Training data is relevant (same tools, routes and contract) but inadequate in quality and coverage: 64% are code-switched against 20% of the test and 35% of the natural set; 88% of training reminders use «فكرني» and 5% «تذكير», against 50% and 42% in the test. Separation. Splits follow scenario families under a hash-locked manifest; features and hyper-parameters use train/dev only; each set was scored once, after its systems froze. Limitations. The test is one writer's templated phrasing (52 sentence frames; 59 items share one with train); natural and v3 test new writers, not new scenarios. C and n-grams came from 40 mostly drafted dev items (Appendix F).
 
 
 Metrics. Besides STS: intent/route macro-F1 and the safety measures defined under Table 2. Intervals are family-level bootstraps (10,000 resamples) [8]; paired tests permute families [7], Holm-corrected [9]. Pre-registered hypotheses: rules beat TF-IDF (Finding 1); human data help (Finding 2); core v1.1 helps (no: one item changed); S9 beats S8 (yes; Appendix A).
@@ -408,3 +408,28 @@ Arabizi. The proposal illustrated code-switching with Arabizi («7ot alarm el-sa
 
 
 Second annotation. The proposal planned an independent second labelling of 100 test items. The second annotator labelled 60 of the 120 test items and, beyond anything the proposal asked for, 247 natural and 227 v3 items. The total independently relabelled is therefore far above the planned 100, but the locked test's own share of it is smaller, which is one reason the new-writer sets carry the conclusions.
+
+
+## Appendix F. Power, calibration and the confidence gate
+
+
+Detectable effect, fixed before the test was opened (evaluation_protocol.md 5.1). Simulating the paired permutation test at the planned size, 120 items in about 60 families of two, differences of about 15 STS points are detectable (power 0.73 to 0.96, depending on how far the two systems' outcomes are coupled) and differences of 5 points are not (0.11 to 0.22). The rules' locked-test lead over TF-IDF, 0.167, therefore sits only just inside what that set can resolve, which is the same message Table 6 gives from the other direction and the reason the two new-writer sets carry the conclusions. The protocol also fixed in advance that a non-significant result is inconclusive rather than evidence that two systems are equal, and that every such result is reported with its interval.
+
+
+Calibration. The proposal planned temperature scaling; what was built instead is the confidence gate named in 3.4, so calibration is reported here as a property of the frozen classifiers rather than as a tuned component. On the locked test S2 scores ECE 0.264, Brier 0.442 and AURC 0.094, and S3 ECE 0.308, Brier 0.485, AURC 0.104. Both are badly over-confident: an ECE near 0.3 means the probability a classifier attaches to its own label is about thirty points away from how often that label is right. The low AURC says the ranking is still useful even though the numbers are not, which is what makes a threshold worth having.
+
+
+The frozen gate never fires. configs/train.yaml fixes the rule: take the smallest threshold whose dev unsafe-execution rate is at most 0.02, so that the assistant asks for confirmation as rarely as possible. On the 40-item dev split that rate was already 0.000 at a threshold of 0, so both systems froze at tau = 0.0 and the gate is inert in every number reported elsewhere in this report. The locked test shows what the dev split was too small and too drafted to reveal: the systems do execute unsafely there, and a threshold would have caught much of it. This is a failure of the 40-item selection set, not of the gate, and it is the clearest single cost of that set's size.
+
+
+Table 16. Risk and coverage on the locked test at four thresholds (results/test_results.json). Coverage: share of the 120 items executed. Unsafe: wrong calls per item. Exec. prec.: share of executions that were correct. The frozen tau is 0: the bold row of each block.
+
+| System, tau | Coverage | STS | Unsafe | Exec. prec. |
+| S2, tau = 0 (frozen) | 0.392 | 0.600 | 0.200 | 0.489 |
+| S2, tau = 0.5 | 0.142 | 0.508 | 0.042 | 0.706 |
+| S2, tau = 0.6 | 0.042 | 0.442 | 0.008 | 0.800 |
+| S2, tau = 0.7 | 0.008 | 0.417 | 0.000 | 1.000 |
+| S3, tau = 0 (frozen) | 0.367 | 0.625 | 0.167 | 0.545 |
+| S3, tau = 0.5 | 0.075 | 0.492 | 0.008 | 0.889 |
+| S3, tau = 0.6 | 0.025 | 0.450 | 0.000 | 1.000 |
+| S3, tau = 0.7 | 0.000 | 0.425 | 0.000 | – |
