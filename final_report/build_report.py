@@ -1005,10 +1005,9 @@ def build(commit: str, branch: str) -> Report:
         f"{reminder_share('train', 'تذكير'):.0%} «تذكير», against "
         f"{reminder_share('test', 'فكرني'):.0%} and {reminder_share('test', 'تذكير'):.0%} in the test. "
         "**Separation.** Splits follow scenario families under a hash-locked manifest; features "
-        "and hyper-parameters use train/dev only; each set was scored once, after its systems were "
-        "frozen. **Limitations.** The test is one writer's templated phrasing "
+        "and hyper-parameters use train/dev only; each set was scored once, after its systems froze. **Limitations.** The test is one writer's templated phrasing "
         f"(52 sentence frames; {frames['frame_seen_in_train']} items share one with train); natural and v3 test new writers, not new scenarios. C and n-grams came "
-        f"from {len(ITEMS['dev'])} mostly drafted dev items.")
+        f"from {len(ITEMS['dev'])} mostly drafted dev items (Appendix F).")
     R.para(
         "**Metrics.** Besides STS: intent/route macro-F1 and the safety measures defined under Table 2. Intervals are family-level bootstraps (10,000 "
         "resamples) [8]; paired tests permute families [7], Holm-corrected [9]. **Pre-registered "
@@ -1549,6 +1548,65 @@ def build(commit: str, branch: str) -> Report:
         f"{AGREE_NAT['n_compared']} natural and {AGREE_V3['n_compared']} v3 items. The total "
         "independently relabelled is therefore far above the planned 100, but the locked test's own "
         "share of it is smaller, which is one reason the new-writer sets carry the conclusions.")
+    # F ------------------------------------------------------------------------------------------
+    cal = {s: TEST["systems"][s]["calibration"] for s in ("S2", "S3")}
+    curve = {s: {p["tau"]: p for p in TEST["systems"][s]["gate"]["curve"]} for s in ("S2", "S3")}
+    frozen_tau = {s: FREEZE["systems"][s]["gate"]["threshold"] for s in ("S2", "S3")}
+    dev0 = {s: FREEZE["systems"][s]["gate"]["dev_curve"][0]["unsafe_execution_rate"] for s in ("S2", "S3")}
+    protocol_eval = (ROOT / "docs/evaluation_protocol.md").read_text(encoding="utf-8")
+    require("Differences of about 15 STS points or more are detectable. Differences of 5 points are not."
+            in protocol_eval.replace("\n", " ")
+            and "| 0.70 | 0.85 | 15 points | 0.96 | 0.90 | 0.73 |" in protocol_eval
+            and "| 0.70 | 0.75 | 5 points | 0.22 | 0.15 | 0.11 |" in protocol_eval,
+            "appendix F: the pre-registered power table and its two conclusions")
+    require(all(frozen_tau[s] == 0.0 and dev0[s] == 0.0 for s in ("S2", "S3"))
+            and f'{cal["S2"]["ece"]:.3f}' == "0.264" and f'{cal["S3"]["ece"]:.3f}' == "0.308"
+            and f'{curve["S2"][0.5]["unsafe_execution_rate"]:.3f}' == "0.042",
+            "appendix F: frozen tau 0, dev unsafe 0, locked-test ECE and the gated unsafe rate")
+
+    R.h1("Appendix F. Power, calibration and the confidence gate")
+    R.para(
+        "**Detectable effect, fixed before the test was opened** (evaluation_protocol.md 5.1). "
+        "Simulating the paired permutation test at the planned size, 120 items in about 60 families "
+        "of two, differences of about 15 STS points are detectable (power 0.73 to 0.96, depending on "
+        "how far the two systems' outcomes are coupled) and differences of 5 points are not (0.11 to "
+        "0.22). The rules' locked-test lead over TF-IDF, 0.167, therefore sits only just inside what "
+        "that set can resolve, which is the same message Table 6 gives from the other direction and "
+        "the reason the two new-writer sets carry the conclusions. The protocol also fixed in advance "
+        "that a non-significant result is inconclusive rather than evidence that two systems are "
+        "equal, and that every such result is reported with its interval.")
+    R.para(
+        "**Calibration.** The proposal planned temperature scaling; what was built instead is the "
+        "confidence gate named in 3.4, so calibration is reported here as a property of the frozen "
+        f"classifiers rather than as a tuned component. On the locked test S2 scores ECE "
+        f"{cal['S2']['ece']:.3f}, Brier {cal['S2']['brier']:.3f} and AURC {cal['S2']['aurc']:.3f}, and "
+        f"S3 ECE {cal['S3']['ece']:.3f}, Brier {cal['S3']['brier']:.3f}, AURC {cal['S3']['aurc']:.3f}. "
+        "Both are badly over-confident: an ECE near 0.3 means the probability a classifier attaches "
+        "to its own label is about thirty points away from how often that label is right. The low "
+        "AURC says the ranking is still useful even though the numbers are not, which is what makes a "
+        "threshold worth having.")
+    R.para(
+        "**The frozen gate never fires.** configs/train.yaml fixes the rule: take the smallest "
+        "threshold whose dev unsafe-execution rate is at most 0.02, so that the assistant asks for "
+        "confirmation as rarely as possible. On the 40-item dev split that rate was already "
+        f"{dev0['S2']:.3f} at a threshold of 0, so both systems froze at tau = {frozen_tau['S2']:.1f} "
+        "and the gate is inert in every number reported elsewhere in this report. The locked test "
+        "shows what the dev split was too small and too drafted to reveal: the systems do execute "
+        "unsafely there, and a threshold would have caught much of it. This is a failure of the "
+        "40-item selection set, not of the gate, and it is the clearest single cost of that set's "
+        "size.")
+    R.table(
+        "Risk and coverage on the locked test at four thresholds (results/test_results.json). "
+        "Coverage: share of the 120 items executed. Unsafe: wrong calls per item. Exec. prec.: share "
+        "of executions that were correct. The frozen tau is 0: the bold row of each block.",
+        ["System, tau", "Coverage", "STS", "Unsafe", "Exec. prec."],
+        [[f"{s}, tau = {t:g}" + (" (frozen)" if t == 0.0 else ""),
+          f"{curve[s][t]['coverage']:.3f}", f"{curve[s][t]['safe_task_success']:.3f}",
+          f"{curve[s][t]['unsafe_execution_rate']:.3f}",
+          "–" if curve[s][t]["execution_precision"] is None
+          else f"{curve[s][t]['execution_precision']:.3f}"]
+         for s in ("S2", "S3") for t in (0.0, 0.5, 0.6, 0.7)],
+        widths=[4.6, 2.9, 2.9, 2.9, 2.9], bold_rows={0, 4})
     return R
 
 
