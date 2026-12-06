@@ -22,7 +22,7 @@ Research questions. (RQ1) With the extractor and policy shared, does supervised 
 ## 2. Deliverables
 
 
-• Repository: https://github.com/aminayousef2011/athar-chat (branch report-tier1), commit bd094f046d8f1e387e6a514c7c0e00a28883bf4a; this PDF is built from it.
+• Repository: https://github.com/aminayousef2011/athar-chat (branch report-tier1), commit 5bdfc8fe0d6b0f0460e51b3726e12451dd8e1d59; this PDF is built from it.
 
 
 • Data: benchmark (458) data/athar.jsonl, splits data/splits/manifest.json, natural set (247) data/natural/natural.jsonl, v3 data/v3/manifest.json (texts private); data card and guides in docs/; data licence CC BY 4.0 (data/LICENSE).
@@ -198,6 +198,9 @@ Systems S4-S7. They replace only the intent recognizer; the extractor and policy
 S8 and S9 (pre-registered). Letting the deterministic policy check Jais-3-7B's tool calls (S9) beat end-to-end tool calling (S8) on the natural set by +0.102 STS (Holm p = 0.001), mostly as a fallback: in 56 of the 73 item gains over three seeds S8 made no valid call and S1's intent answered.
 
 
+Figure 1. Success by gold route on the locked test, drawn by scripts/make_figures.py from the stored outputs. The shared pipeline and end-to-end tool calling fail on opposite sides: Jais-3-7B alone (S8) resolves complete requests best, 0.91 against the oracle's 0.68, but asks correctly least often, 0.53 against 0.86. That asymmetry, not a difference in overall skill, is what the deterministic policy in S9 repairs.
+
+
 Precision. Kaggle's T4 GPUs have no bf16, so the models ran in different formats: Jais 2 overflowed in fp16 and ran 4-bit, Jais-3-7B and Qwen3 ran in fp16, the smaller models in fp32. Differences between these models may therefore partly reflect precision. Jais-3-7B was released after the freeze but before the test was opened; Jais 2 stayed the pre-registered LLM. In its primary setting it declined 34 in-scope test requests; with the exemplars listed in the user message (a secondary analysis declared before the test was opened) it scored 0.733. As S8 it made no valid call on 11, 12 and 16 of the 120 test items.
 
 
@@ -336,6 +339,9 @@ uv run python scripts/natural_tables.py                     # T2
 uv run python scripts/posthoc_analysis.py --out results/posthoc        # T6
 
 
+uv run --with matplotlib python scripts/make_figures.py --out docs/figures  # Figure 1
+
+
 uv run python scripts/posthoc_llm_vs_rules.py               # T8
 
 
@@ -383,10 +389,16 @@ Table 15. Pretrained models used (linked), with the pinned Hugging Face revision
 The 300 AI-drafted training and development requests were generated with an AI assistant and are marked source: assistant_draft; none is in either evaluation set. The code, tests and documentation were developed with Claude Code as a programming assistant. During adjudication of the natural set, the assistant checked the author's final labels against the written guide and flagged 24 that broke a rule; the author approved each correction. The core v1.2 fixes were written with the assistant from the natural-set oracle failures, without reading the v3 texts; the v3 scores were computed once and only in aggregate. The learned reminder-text tagger (Table 13) was written with the assistant with its settings fixed in advance and nothing tuned on an evaluation set; only aggregates were read on v3. No message was labelled from scratch by an AI system. The author designed the study, wrote the test requests and their labels, recruited the contributors, ran the experiments and is responsible for every claim in this report.
 
 
-## Appendix E. Smaller changes from the proposal
+## Appendix E. Further changes from the proposal
 
 
-Section 3.4 lists the changes that shape the results. The rest are recorded here so that the deviation list is complete. Recruitment. The first call for contributors, a Google Form, gathered 21 responses before the system freeze; 19 shared one writing pattern and several codes gave identical answers, so all were discarded (protocol log, 10 October) and the author wrote the locked test instead.
+Section 3.4 lists the changes that shape the results. The rest are recorded here so that the deviation list is complete.
+
+
+Models: Jais 2 to Jais 3. The proposal named Jais-2-8B-Chat as the base model and asked that any substitution be documented before the experiments. The first implementation commits are dated 7 October and the systems froze on 12 October. On 15 October, after that freeze but before the locked test was opened, MBZUAI's Institute of Foundation Models, Inception42 and Cerebras released Jais 3, with native tool calling. Rather than swap the pre-registered model, which would have broken the protocol, Jais 2 was kept as the registered S4 and Jais 3 added alongside it, so the core comparison, the data and the metrics did not change. This also bought two comparisons the proposal did not plan: like-for-like Jais 2 against Jais 3 under one prompt and calibration, and a size-matched test of general Arabic Jais-3-3.7B against Egyptian Nile-Chat-4B. The release's agentic claims were then tested on a dialect it does not name: S8 lets Jais-3-7B route each request by its own tool calling, and S9 puts the deterministic policy around it. S9 beat S8 by 0.102 STS on the natural set (Holm p = 0.001), the pre-registered hypothesis N3; in 56 of the 73 items gained over three seeds S8 had made no valid call at all. Design and integration: docs/jais3.md; protocol entry, docs/evaluation_protocol.md section 10.
+
+
+Recruitment. The first call for contributors, a Google Form, gathered 21 responses before the system freeze; 19 shared one writing pattern and several codes gave identical answers, so all were discarded (protocol log, 10 October) and the author wrote the locked test instead.
 
 
 Metric denominator. The proposal scored Safe Task Success on gold ACT and CLARIFY items only, excluding ABSTAIN because it carries no argument content. STS is reported here over every item instead: 120 on the locked test rather than the 100 supported ones. ABSTAIN became a scored route once the delete tools were dropped and out-of-scope detection became the main thing separating the systems, so leaving it out would have hidden most of the difference between them; the per-route columns of Tables 2 and 3 report it separately either way.
