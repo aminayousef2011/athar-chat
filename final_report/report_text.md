@@ -22,7 +22,7 @@ Research questions. (RQ1) With the extractor and policy shared, does supervised 
 ## 2. Deliverables
 
 
-• Repository: https://github.com/aminayousef2011/athar-chat (branch report-tier1), commit 5891bdf88a3af3733f3ec6779516a3224b4135b3; this PDF is built from it.
+• Repository: https://github.com/aminayousef2011/athar-chat (branch report-tier1), commit 521885ca848c2fc4933a2c7f15201b45b7cc32e3; this PDF is built from it.
 
 
 • Data: benchmark (458) data/athar.jsonl, splits data/splits/manifest.json, natural set (247) data/natural/natural.jsonl, v3 data/v3/manifest.json (texts private); data card and guides in docs/; data licence CC BY 4.0 (data/LICENSE).
@@ -67,7 +67,7 @@ Systems compared. Rules (S1): hand-written trigger and out-of-scope lexicons, un
 ## 3.4 Changes from the proposal
 
 
-Scope. One message carries no account or calendar state, so authorization and hand-off cannot be judged from text; HANDOFF, the delete tools and the authorization context were dropped at the contract freeze (7 October), and deletions are ABSTAIN. Data. The proposal planned about 700 items from MASSIVE ar-SA seeds rewritten by Qwen2.5-72B. That model could not run on the available hardware and MASSIVE's Saudi/MSA requests fit project-manager reminders poorly, so an AI assistant drafted requests from scenario cards and MASSIVE became an out-of-distribution check. Native writers could not be recruited before the system freeze (12 October; 19 of 21 Google Form responses shared one pattern and were discarded), so the author's 158 requests formed the all-human test (120) and 261 of 298 training items are AI-drafted. Research question. GPU access was not secured by the freeze, so rules vs classifiers on CPU became primary and the proposal's QLoRA-vs-few-shot question an extension (RQ3). The clarification-twin control, temperature scaling and cost analysis were not run; a dev-tuned confidence gate replaced the guarded pipeline.
+Scope. One message carries no account or calendar state, so authorization and hand-off cannot be judged from text; HANDOFF, the delete tools and that context were dropped at the contract freeze (7 October), and deletions are ABSTAIN. Data. The proposal planned about 700 items from MASSIVE ar-SA seeds rewritten by Qwen2.5-72B. It could not run on the available hardware, and MASSIVE's Saudi/MSA requests fit project-manager reminders poorly, so an AI assistant drafted from scenario cards and MASSIVE became an out-of-distribution check. No native writers were recruited before the system freeze (12 October; Appendix E), so the author's 158 requests formed the all-human test (120) and 261 of 298 training items are AI-drafted. Research question. GPU access was not secured by the freeze, so rules vs classifiers on CPU became primary and the proposal's QLoRA-vs-few-shot question an extension (RQ3). The twin control, temperature scaling and cost analysis were not run; a dev-tuned confidence gate replaced the guarded pipeline. Metric. STS scores all three routes, not gold ACT and CLARIFY alone as proposed (Appendix E).
 
 
 ## 4. Evaluation and results
@@ -76,7 +76,7 @@ Scope. One message carries no account or calendar state, so authorization and ha
 ## 4.1 Evaluation data and metrics
 
 
-Evaluation data. All three sets are native-written and cover all routes, incomplete variants and in-domain out-of-scope requests, mostly about project management. Test intervals span about ±0.09 STS, so the new-writer sets carry the conclusions. Training data is relevant (same tools, routes and contract) but inadequate in quality and coverage: 64% are code-switched against 20% of the test and 35% of the natural set; 88% of training reminders use «فكرني» and 5% «تذكير», against 50% and 42% in the test. Separation. Splits follow scenario families under a hash-locked manifest; features and hyper-parameters use train/dev only; each set was scored once, after its systems were frozen. Limitations. The test is one writer's templated phrasing (52 sentence frames; 59 items share one with train); natural and v3 test new writers, not new scenarios. C was tuned on 40 mostly drafted dev items.
+Evaluation data. All three sets are native-written and cover all routes, incomplete variants and in-domain out-of-scope requests, mostly about project management. Test intervals span about ±0.09 STS, so the new-writer sets carry the conclusions. Training data is relevant (same tools, routes and contract) but inadequate in quality and coverage: 64% are code-switched against 20% of the test and 35% of the natural set; 88% of training reminders use «فكرني» and 5% «تذكير», against 50% and 42% in the test. Separation. Splits follow scenario families under a hash-locked manifest; features and hyper-parameters use train/dev only; each set was scored once, after its systems were frozen. Limitations. The test is one writer's templated phrasing (52 sentence frames; 59 items share one with train); natural and v3 test new writers, not new scenarios. C and n-grams came from 40 mostly drafted dev items.
 
 
 Metrics. Besides STS: intent/route macro-F1 and the safety measures defined under Table 2. Intervals are family-level bootstraps (10,000 resamples) [8]; paired tests permute families [7], Holm-corrected [9]. Pre-registered hypotheses: rules beat TF-IDF (Finding 1); human data help (Finding 2); core v1.1 helps (no: one item changed); S9 beats S8 (yes; Appendix A).
@@ -381,3 +381,18 @@ Table 15. Pretrained models used (linked), with the pinned Hugging Face revision
 
 
 The 300 AI-drafted training and development requests were generated with an AI assistant and are marked source: assistant_draft; none is in either evaluation set. The code, tests and documentation were developed with Claude Code as a programming assistant. During adjudication of the natural set, the assistant checked the author's final labels against the written guide and flagged 24 that broke a rule; the author approved each correction. The core v1.2 fixes were written with the assistant from the natural-set oracle failures, without reading the v3 texts; the v3 scores were computed once and only in aggregate. The learned reminder-text tagger (Table 13) was written with the assistant with its settings fixed in advance and nothing tuned on an evaluation set; only aggregates were read on v3. No message was labelled from scratch by an AI system. The author designed the study, wrote the test requests and their labels, recruited the contributors, ran the experiments and is responsible for every claim in this report.
+
+
+## Appendix E. Smaller changes from the proposal
+
+
+Section 3.4 lists the changes that shape the results. The rest are recorded here so that the deviation list is complete. Recruitment. The first call for contributors, a Google Form, gathered 21 responses before the system freeze; 19 shared one writing pattern and several codes gave identical answers, so all were discarded (protocol log, 10 October) and the author wrote the locked test instead.
+
+
+Metric denominator. The proposal scored Safe Task Success on gold ACT and CLARIFY items only, excluding ABSTAIN because it carries no argument content. STS is reported here over every item instead: 120 on the locked test rather than the 100 supported ones. ABSTAIN became a scored route once the delete tools were dropped and out-of-scope detection became the main thing separating the systems, so leaving it out would have hidden most of the difference between them; the per-route columns of Tables 2 and 3 report it separately either way.
+
+
+Arabizi. The proposal illustrated code-switching with Arabizi («7ot alarm el-sa3a 7»). The frozen contract excludes Arabizi and the data card records it as a limitation, so code-switching in all three sets is Arabic script mixed with English words, which is what the contributors wrote: every request in the benchmark and the natural set carries Arabic script, and the build checks it.
+
+
+Second annotation. The proposal planned an independent second labelling of 100 test items. The second annotator labelled 60 of the 120 test items and, beyond anything the proposal asked for, 247 natural and 227 v3 items. The total independently relabelled is therefore far above the planned 100, but the locked test's own share of it is smaller, which is one reason the new-writer sets carry the conclusions.
