@@ -1548,6 +1548,57 @@ def build(commit: str, branch: str) -> Report:
         f"{AGREE_NAT['n_compared']} natural and {AGREE_V3['n_compared']} v3 items. The total "
         "independently relabelled is therefore far above the planned 100, but the locked test's own "
         "share of it is smaller, which is one reason the new-writer sets carry the conclusions.")
+    n_pilot = sum(1 for line in (ROOT / "data/pilot/pilot.jsonl").read_text(encoding="utf-8").splitlines()
+                  if line.strip())
+    s4_primary = load("results/natural/kaggle/2-s4-jais3/s4_results/jais3-3.7b.json")["systems"]
+    dataset_text = (ROOT / "data/athar.jsonl").read_text(encoding="utf-8").lower()
+    require(n_pilot == 20 and any("-6shot-" in k for k in s4_primary)
+            and "primary S4 number for the locked test run is the 6-shot"
+            in (ROOT / "docs/evaluation_protocol.md").read_text(encoding="utf-8").replace("\n", " ")
+            and "lure" not in dataset_text
+            and len({f"{TEST['systems'][x]['metrics']['unnecessary_clarification_rate']:.3f}"
+                     for x in ("S1", "S2", "S3")}) == 1,
+            "appendix E: 20 pilot items, S4 ran 6 exemplars, no item is tagged a lure")
+
+    R.para(
+        "**Set sizes.** The proposal planned about 700 items split 300 train, 100 development and 300 "
+        f"test, the test deliberately as large as the training set because it carries the intervals. "
+        f"The benchmark is {len(ITEMS['train']) + len(ITEMS['dev']) + len(ITEMS['test'])} items split "
+        f"{len(ITEMS['train'])} / {len(ITEMS['dev'])} / {len(ITEMS['test'])}: the MASSIVE rewriting "
+        "that was to produce the bulk did not run (section 3.4), and the only human texts available "
+        "at the split were the author's, so the test took as many of them as the training set could "
+        "spare. The planned proportion is therefore reversed, and the consequences are reported "
+        "rather than hidden: intervals of about ±0.09 on the test, a detectable difference of about "
+        "15 STS points (Appendix F), and two larger new-writer sets added afterwards to carry the "
+        "conclusions.")
+    R.para(
+        "**Lures.** The proposal reserved about 40 test items as lures, complete requests that look "
+        "incomplete («wake me at 7 like every day»), and planned to report unnecessary clarification "
+        "on them separately. No item was ever written or tagged as a lure, and the build checks that "
+        "the dataset contains no such tag. Two things took their place. The contract makes recurrence "
+        "itself out of scope, so the proposal's own example became an ABSTAIN item rather than a "
+        "lure; and the measure survived without the subset, as the unnecessary-clarification rate "
+        "over every gold ACT item (Table 2), which is "
+        f"{TEST['systems']['S1']['metrics']['unnecessary_clarification_rate']:.3f} on the locked test "
+        "for the rules and both classifiers alike. What is lost is the planned contrast between ordinary and deliberately misleading "
+        "complete requests.")
+    R.para(
+        "**Exemplars and the contract pilot.** The proposal specified an eight-example few-shot "
+        "baseline; S4 runs six, the number fixed in the protocol before any model was scored. The "
+        "contract was to be tried on 40 examples before being frozen; it was tried on "
+        f"{n_pilot} (data/pilot/), which are assistant-drafted and belong to no split.")
+    R.para(
+        "**Two secondary measures were not run.** The proposal listed an invented-value rate and a "
+        "bag-of-words check on whether the generation edits made labels trivially predictable. "
+        "Neither is implemented under that name. Safe Task Success already fails any call whose "
+        "arguments are not the gold ones and any output that breaks the schema, so an invented value "
+        "costs the item, but it is not counted separately. The triviality question is answered "
+        "incidentally and in the negative: S2 and S3 are bag-of-words classifiers, and they reach "
+        f"{TEST['systems']['S2']['metrics']['safe_task_success']:.3f} and "
+        f"{TEST['systems']['S3']['metrics']['safe_task_success']:.3f} on the locked test against the "
+        f"untrained rules' {TEST['systems']['S1']['metrics']['safe_task_success']:.3f}, so the labels "
+        "are not predictable from surface word patterns. That is weaker than the planned check, "
+        "which would have been run on the training data before any system was fitted.")
     # F ------------------------------------------------------------------------------------------
     cal = {s: TEST["systems"][s]["calibration"] for s in ("S2", "S3")}
     curve = {s: {p["tau"]: p for p in TEST["systems"][s]["gate"]["curve"]} for s in ("S2", "S3")}
