@@ -940,23 +940,35 @@ def build(commit: str, branch: str) -> Report:
             and "Single turn only." in contract and "HANDOFF" not in contract
             and "MASSIVE ar-SA test" in (ROOT / "docs/evaluation_protocol.md").read_text(encoding="utf-8"),
             "section 3.4: contract frozen 7 Oct, single turn, deletion -> ABSTAIN, no HANDOFF; MASSIVE as OOD check")
+    require(TEST["systems"]["S1"]["metrics"]["n"] == len(ITEMS["test"])
+            and len(ITEMS["test"]) > sum(i["route"] in ("ACT", "CLARIFY") for i in ITEMS["test"]),
+            "section 3.4: STS is scored over every item, ABSTAIN included, not only gold ACT and CLARIFY")
+    require("broad Arabizi (`bokra el sob7`) is excluded." in contract
+            and "Arabizi excluded" in (ROOT / "docs/data_card.md").read_text(encoding="utf-8")
+            and all(re.search("[؀-ۿ]", i["text"])
+                    for i in [*(x for v in ITEMS.values() for x in v), *NAT_ITEMS]),
+            "appendix E: Arabizi excluded by the frozen contract, and every request is in Arabic script")
+    require(AGREE_TEST["n_compared"] == 60 and AGREE_NAT["n_compared"] == len(NAT_ITEMS)
+            and AGREE_TEST["n_compared"] + AGREE_NAT["n_compared"] + AGREE_V3["n_compared"] > 100,
+            "appendix E: second annotations, 60 on the test and far more than the planned 100 overall")
     R.h2("3.4 Changes from the proposal")
     R.para(
         "**Scope.** One message carries no account or calendar state, so authorization and hand-off "
-        "cannot be judged from text; HANDOFF, the delete tools and the authorization context were dropped "
+        "cannot be judged from text; HANDOFF, the delete tools and that context were dropped "
         "at the contract freeze (7 October), and deletions are ABSTAIN. **Data.** The proposal planned "
-        "about 700 items from MASSIVE ar-SA seeds rewritten by Qwen2.5-72B. That model could not run on "
-        "the available hardware and MASSIVE's Saudi/MSA requests fit project-manager reminders poorly, so "
-        "an AI assistant drafted requests from scenario cards and MASSIVE became an out-of-distribution "
-        "check. Native writers could not be recruited before the system freeze (12 October; 19 of 21 "
-        "Google Form responses shared one pattern and were discarded), so the author's "
+        "about 700 items from MASSIVE ar-SA seeds rewritten by Qwen2.5-72B. It could not run on "
+        "the available hardware, and MASSIVE's Saudi/MSA requests fit project-manager reminders poorly, so "
+        "an AI assistant drafted from scenario cards and MASSIVE became an out-of-distribution "
+        "check. No native writers were recruited before the system freeze (12 October; "
+        "Appendix E), so the author's "
         f"{n_all - n_drafted} requests formed the all-human test "
         f"({len(ITEMS['test'])}) and {drafted('train')} of {len(ITEMS['train'])} training items are "
         "AI-drafted. "
         "**Research question.** GPU access was not secured by the freeze, so rules vs classifiers on CPU "
         "became primary and the proposal's QLoRA-vs-few-shot question an extension (RQ3). The "
-        "clarification-twin control, temperature scaling and cost analysis were not run; a dev-tuned "
-        "confidence gate replaced the guarded pipeline.")
+        "twin control, temperature scaling and cost analysis were not run; a dev-tuned "
+        "confidence gate replaced the guarded pipeline. **Metric.** STS scores all three routes, not "
+        "gold ACT and CLARIFY alone as proposed (Appendix E).")
 
     # 4 ------------------------------------------------------------------------------------------
     R.h1("4. Evaluation and results")
@@ -976,8 +988,8 @@ def build(commit: str, branch: str) -> Report:
         "**Separation.** Splits follow scenario families under a hash-locked manifest; features "
         "and hyper-parameters use train/dev only; each set was scored once, after its systems were "
         "frozen. **Limitations.** The test is one writer's templated phrasing "
-        f"(52 sentence frames; {frames['frame_seen_in_train']} items share one with train); natural and v3 test new writers, not new scenarios. C was tuned "
-        f"on {len(ITEMS['dev'])} mostly drafted dev items.")
+        f"(52 sentence frames; {frames['frame_seen_in_train']} items share one with train); natural and v3 test new writers, not new scenarios. C and n-grams came "
+        f"from {len(ITEMS['dev'])} mostly drafted dev items.")
     R.para(
         "**Metrics.** Besides STS: intent/route macro-F1 and the safety measures defined under Table 2. Intervals are family-level bootstraps (10,000 "
         "resamples) [8]; paired tests permute families [7], Holm-corrected [9]. **Pre-registered "
@@ -1453,6 +1465,35 @@ def build(commit: str, branch: str) -> Report:
         "labelled from scratch by an AI system. The author designed the study, wrote the test requests "
         "and their labels, recruited the contributors, ran the experiments and is responsible for every "
         "claim in this report.")
+
+    R.h1("Appendix E. Smaller changes from the proposal")
+    R.para(
+        "Section 3.4 lists the changes that shape the results. The rest are recorded here so that the "
+        "deviation list is complete. **Recruitment.** The first call for contributors, a Google Form, "
+        "gathered 21 responses before the system freeze; 19 shared one writing pattern and several "
+        "codes gave identical answers, so all were discarded (protocol log, 10 October) and the "
+        "author wrote the locked test instead.")
+    R.para(
+        "**Metric denominator.** The proposal scored Safe Task Success on gold ACT and CLARIFY items "
+        "only, excluding ABSTAIN because it carries no argument content. STS is reported here over "
+        f"every item instead: {len(ITEMS['test'])} on the locked test rather than the "
+        f"{sum(i['route'] in ('ACT', 'CLARIFY') for i in ITEMS['test'])} supported ones. ABSTAIN became "
+        "a scored route once the delete tools were dropped and out-of-scope detection became the main "
+        "thing separating the systems, so leaving it out would have hidden most of the difference "
+        "between them; the per-route columns of Tables 2 and 3 report it separately either way.")
+    R.para(
+        "**Arabizi.** The proposal illustrated code-switching with Arabizi («7ot alarm el-sa3a 7»). "
+        "The frozen contract excludes Arabizi and the data card records it as a limitation, so "
+        "code-switching in all three sets is Arabic script mixed with English words, which is what the "
+        "contributors wrote: every request in the benchmark and the natural set carries Arabic "
+        "script, and the build checks it.")
+    R.para(
+        "**Second annotation.** The proposal planned an independent second labelling of 100 test "
+        f"items. The second annotator labelled {AGREE_TEST['n_compared']} of the "
+        f"{len(ITEMS['test'])} test items and, beyond anything the proposal asked for, "
+        f"{AGREE_NAT['n_compared']} natural and {AGREE_V3['n_compared']} v3 items. The total "
+        "independently relabelled is therefore far above the planned 100, but the locked test's own "
+        "share of it is smaller, which is one reason the new-writer sets carry the conclusions.")
     return R
 
 

@@ -100,6 +100,26 @@
   "S4 Jais-3-3.7B": null
  },
  {
+  "phenomenon": "day part, extractor lexicon (الصبح، بالليل، العصر…)",
+  "n": 157,
+  "oracle": 0.758,
+  "S1": 0.675,
+  "S2": 0.465,
+  "S8 (3 seeds)": 0.648,
+  "S9 (3 seeds)": 0.66,
+  "S4 Jais-3-3.7B": 0.713
+ },
+ {
+  "phenomenon": "day part named after a prayer (الفجر، الضهر، العصر، المغرب)",
+  "n": 86,
+  "oracle": 0.791,
+  "S1": 0.698,
+  "S2": 0.477,
+  "S8 (3 seeds)": 0.616,
+  "S9 (3 seeds)": 0.659,
+  "S4 Jais-3-3.7B": 0.709
+ },
+ {
   "phenomenon": "relative time (بعد ساعة، بعد شوية، كمان…)",
   "n": 3,
   "oracle": 0.667,

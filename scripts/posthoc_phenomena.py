@@ -5,6 +5,13 @@ expression on the raw text (a heuristic tagger; tags overlap), then reads each s
 per-item success from the locked evaluation (results/natural/evaluation.json and the S4 GPU
 report). Nothing is re-run. Descriptive only: no tests, and small cells are marked.
 
+The two day-part tags are the exception: they match the *normalized* text against
+``athar.lexicon.PERIODS``, the inventory the extractor actually implements, so the row measures
+the contract's own period words rather than a regex written for this table. These are the
+expressions the proposal motivated the project with (bokra el-sobh, ba'd el-'asr): a day part
+fixes no clock time on its own, so it either disambiguates a stated 12 h hour or leaves the
+time missing (CLARIFY).
+
     uv run python scripts/posthoc_phenomena.py      # -> results/posthoc/phenomena.{json,md}
 """
 
@@ -18,10 +25,18 @@ from pathlib import Path
 
 import numpy as np
 
+from athar import lexicon as L
+from athar.normalize import norm
+
 REPO = Path(__file__).resolve().parents[1]
 OUT = REPO / "results" / "posthoc"
 
 AR = "؀-ۿ"
+#: every day-part word the extractor knows, longest first so «بعد الضهر» wins over «الضهر»
+RX_PERIOD = re.compile("|".join(re.escape(p) for p in sorted(L.PERIODS, key=len, reverse=True)))
+#: the subset named after a prayer (fajr, duhr, asr, maghrib, isha)
+RX_PRAYER = re.compile("|".join(("فجر", "ظهر", "ضهر", "عصر", "مغرب", "عشا")))
+
 PHENOMENA: dict[str, Callable[[str], bool]] = {
     "code-switched (Latin script)": lambda t: bool(re.search(r"[A-Za-z]", t)),
     "English time/period token (am, pm, meeting, deadline…)": lambda t: bool(
@@ -35,6 +50,8 @@ PHENOMENA: dict[str, Callable[[str], bool]] = {
         re.search(r"(?i)تذكير|منبه|منبّه|alarm|reminder", t)),
     "want-verb (عايز، عاوز، محتاج)": lambda t: bool(re.search(r"عايز|عاوز|محتاج", t)),
     "politeness (لو سمحت، من فضلك، please)": lambda t: bool(re.search(r"(?i)لو سمحت|من فضلك|please|plz|لو ينفع", t)),
+    "day part, extractor lexicon (الصبح، بالليل، العصر…)": lambda t: bool(RX_PERIOD.search(norm(t))),
+    "day part named after a prayer (الفجر، الضهر، العصر، المغرب)": lambda t: bool(RX_PRAYER.search(norm(t))),
     "relative time (بعد ساعة، بعد شوية، كمان…)": lambda t: bool(re.search(r"بعد\s*(ساعه|ساعة|ساعتين|نص|ربع|شويه|شوية|دقايق|\d)|كمان\s", t)),
     "day-scale expression (بعد اسبوع، الجاي، اللي جاي)": lambda t: bool(re.search(r"الجاي|الجايه|الجاية|اللي جاي|بعد اسبوع|بعد شهر|بعد بكره|بعد بكرة", t)),
     "letter elongation (e.g. ااا)": lambda t: bool(re.search(rf"([{AR}])\1\1", t)),
