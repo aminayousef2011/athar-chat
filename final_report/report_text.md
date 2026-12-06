@@ -22,7 +22,7 @@ Research questions. (RQ1) With the extractor and policy shared, does supervised 
 ## 2. Deliverables
 
 
-• Repository: https://github.com/aminayousef2011/athar-chat (branch report-tier1), commit cceb0e6db0e4baa120d2b026e3cc647de276c6b5; this PDF is built from it.
+• Repository: https://github.com/aminayousef2011/athar-chat (branch report-tier1), commit 286e833427d4cdf6c2f07f27b1c774846c6d7797; this PDF is built from it.
 
 
 • Data: benchmark (458) data/athar.jsonl, splits data/splits/manifest.json, natural set (247) data/natural/natural.jsonl, v3 data/v3/manifest.json (texts private); data card and guides in docs/; data licence CC BY 4.0 (data/LICENSE).
@@ -408,6 +408,18 @@ Arabizi. The proposal illustrated code-switching with Arabizi («7ot alarm el-sa
 
 
 Second annotation. The proposal planned an independent second labelling of 100 test items. The second annotator labelled 60 of the 120 test items and, beyond anything the proposal asked for, 247 natural and 227 v3 items. The total independently relabelled is therefore far above the planned 100, but the locked test's own share of it is smaller, which is one reason the new-writer sets carry the conclusions.
+
+
+Set sizes. The proposal planned about 700 items split 300 train, 100 development and 300 test, the test deliberately as large as the training set because it carries the intervals. The benchmark is 458 items split 298 / 40 / 120: the MASSIVE rewriting that was to produce the bulk did not run (section 3.4), and the only human texts available at the split were the author's, so the test took as many of them as the training set could spare. The planned proportion is therefore reversed, and the consequences are reported rather than hidden: intervals of about ±0.09 on the test, a detectable difference of about 15 STS points (Appendix F), and two larger new-writer sets added afterwards to carry the conclusions.
+
+
+Lures. The proposal reserved about 40 test items as lures, complete requests that look incomplete («wake me at 7 like every day»), and planned to report unnecessary clarification on them separately. No item was ever written or tagged as a lure, and the build checks that the dataset contains no such tag. Two things took their place. The contract makes recurrence itself out of scope, so the proposal's own example became an ABSTAIN item rather than a lure; and the measure survived without the subset, as the unnecessary-clarification rate over every gold ACT item (Table 2), which is 0.060 on the locked test for the rules and both classifiers alike. What is lost is the planned contrast between ordinary and deliberately misleading complete requests.
+
+
+Exemplars and the contract pilot. The proposal specified an eight-example few-shot baseline; S4 runs six, the number fixed in the protocol before any model was scored. The contract was to be tried on 40 examples before being frozen; it was tried on 20 (data/pilot/), which are assistant-drafted and belong to no split.
+
+
+Two secondary measures were not run. The proposal listed an invented-value rate and a bag-of-words check on whether the generation edits made labels trivially predictable. Neither is implemented under that name. Safe Task Success already fails any call whose arguments are not the gold ones and any output that breaks the schema, so an invented value costs the item, but it is not counted separately. The triviality question is answered incidentally and in the negative: S2 and S3 are bag-of-words classifiers, and they reach 0.600 and 0.625 on the locked test against the untrained rules' 0.767, so the labels are not predictable from surface word patterns. That is weaker than the planned check, which would have been run on the training data before any system was fitted.
 
 
 ## Appendix F. Power, calibration and the confidence gate
